@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>Betting App</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060810;--s1:#0b0f1a;--s2:#111827;--s3:#1a2235;
+  --bdr:#1e2d45;--bdr2:#253550;
+  --tx:#c8d8f0;--mt:#4a6080;--mt2:#6a80a0;
+  --ac:#00d4ff;--rd:#ff3d5a;--gd:#ffb800;--gn:#00e676;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx);font-family:'DM Mono',monospace;overflow-x:hidden;min-height:100vh}
+/* HEADER */
+header{background:rgba(6,8,16,.97);border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:200;backdrop-filter:blur(12px)}
+.hdr{padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:4px;color:#fff}
+.brand span{color:var(--ac)}
+.bsub{font-size:.45rem;color:var(--mt);letter-spacing:.2em;text-transform:uppercase}
+.hr{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.btn{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;border-radius:6px;padding:6px 11px;cursor:pointer;border:none;white-space:nowrap;transition:all .15s}
+.bp{background:var(--ac);color:#000}.bp:hover{opacity:.85}.bp:disabled{opacity:.4;cursor:not-allowed}
+.bg{background:none;border:1px solid var(--bdr2);color:var(--mt2)}.bg:hover{border-color:var(--ac);color:var(--ac)}
+.bu{background:var(--s2);border:1px solid var(--bdr2);color:var(--mt2)}.bu:hover{border-color:var(--gn);color:var(--gn)}
+.bu.ok{border-color:var(--gn);color:var(--gn)}
+input[type=date]{background:var(--s2);border:1px solid var(--bdr2);color:var(--tx);font-family:'DM Mono',monospace;font-size:.7rem;border-radius:6px;padding:5px 9px;outline:none;-webkit-appearance:none}
+input[type=date]:focus{border-color:var(--ac)}
+.meta{font-size:.52rem;color:var(--mt)}
+/* TABS */
+.tw{background:var(--s1);border-bottom:1px solid var(--bdr);padding:0 14px}
+.tabs{display:flex;overflow-x:auto}.tabs::-webkit-scrollbar{display:none}
+.tab{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;padding:11px 14px;cursor:pointer;color:var(--mt2);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:all .15s}
+.tab:hover{color:var(--tx)}.tab.active{color:var(--ac);border-bottom-color:var(--ac)}
+/* MAIN */
+main{padding:12px 14px;max-width:1200px;margin:0 auto}
+/* CONTROLS */
+.cb{display:flex;align-items:center;gap:7px;margin-bottom:11px;flex-wrap:wrap}
+select.ms{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:.78rem;background:var(--s2);border:1px solid var(--bdr2);color:var(--tx);border-radius:6px;padding:6px 11px;outline:none;cursor:pointer;-webkit-appearance:none}
+.sw{position:relative;flex:1;min-width:150px}
+.sw input{width:100%;background:var(--s2);border:1px solid var(--bdr2);color:var(--tx);font-family:'DM Mono',monospace;font-size:.7rem;border-radius:6px;padding:6px 11px 6px 29px;outline:none}
+.sw input:focus{border-color:var(--ac)}.sw input::placeholder{color:var(--mt)}
+.si{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:.72rem;color:var(--mt);pointer-events:none}
+/* PILLS */
+.sum{display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap}
+.pill{background:var(--s2);border:1px solid var(--bdr);border-radius:8px;padding:5px 10px;font-family:'Barlow Condensed',sans-serif;font-size:.68rem;letter-spacing:.05em;color:var(--mt2);display:flex;align-items:center;gap:5px}
+.pill.lk{background:rgba(255,61,90,.07);border-color:rgba(255,61,90,.28);color:var(--rd)}
+.pill.ht{background:rgba(255,184,0,.06);border-color:rgba(255,184,0,.24);color:var(--gd)}
+.pill.ln{background:rgba(0,212,255,.05);border-color:rgba(0,212,255,.2);color:var(--ac)}
+.pn{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;line-height:1}
+/* TABLE */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;border:1px solid var(--bdr)}
+table{width:100%;border-collapse:collapse;font-size:.7rem;min-width:660px}
+thead{position:sticky;top:0;z-index:10}
+thead th{background:var(--s2);font-family:'Barlow Condensed',sans-serif;font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mt);padding:7px 8px;text-align:right;border-bottom:1px solid var(--bdr);white-space:nowrap;cursor:pointer;user-select:none}
+thead th.l{text-align:left}
+thead th:hover{color:var(--tx)}.srt{color:var(--ac)!important}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover td{background:rgba(0,212,255,.03)}
+tbody td{padding:7px 8px;border-bottom:1px solid rgba(30,45,69,.4);text-align:right;vertical-align:middle;white-space:nowrap}
+tbody td.l{text-align:left}
+.lr td{background:rgba(255,61,90,.05)}.hr2 td{background:rgba(255,184,0,.04)}.lnr td{background:rgba(0,212,255,.04)}
+/* SCORE BAR */
+.sb{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.sn{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.86rem;min-width:25px;text-align:right}
+.st{flex:1;height:3px;background:var(--bdr);border-radius:2px;min-width:16px;max-width:38px}
+.sf{height:100%;border-radius:2px}
+/* BADGES */
+.bdg{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.56rem;letter-spacing:.07em;text-transform:uppercase;padding:2px 5px;border-radius:3px;white-space:nowrap}
+.bdg.lock{background:rgba(255,61,90,.14);border:1px solid rgba(255,61,90,.38);color:var(--rd)}
+.bdg.hot{background:rgba(255,184,0,.11);border:1px solid rgba(255,184,0,.32);color:var(--gd)}
+.bdg.lean{background:rgba(0,212,255,.09);border:1px solid rgba(0,212,255,.28);color:var(--ac)}
+.bdg.neutral{background:var(--s3);border:1px solid var(--bdr);color:var(--mt)}
+/* WHY CHIPS */
+.why{display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end;max-width:230px}
+.chip{font-family:'Barlow Condensed',sans-serif;font-size:.54rem;font-weight:600;letter-spacing:.04em;padding:1px 4px;border-radius:2px;white-space:nowrap;border:1px solid transparent}
+.chip.e{background:rgba(255,184,0,.1);border-color:rgba(255,184,0,.28);color:var(--gd)}
+.chip.g{background:rgba(0,230,118,.07);border-color:rgba(0,230,118,.22);color:var(--gn)}
+.chip.b{background:rgba(255,61,90,.07);border-color:rgba(255,61,90,.22);color:var(--rd)}
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:500;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px}
+.mo.open{display:block}
+.mbox{background:var(--s1);border:1px solid var(--bdr2);border-radius:12px;max-width:560px;margin:0 auto}
+.mh{padding:13px 15px;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mc{background:none;border:none;color:var(--mt);font-size:1rem;cursor:pointer;padding:2px 6px;border-radius:4px}.mc:hover{color:var(--tx)}
+.mb{padding:13px 15px}
+/* STAT CARDS */
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:9px}
+@media(min-width:360px){.sg{grid-template-columns:repeat(4,1fr)}}
+.sc2{background:var(--s2);border:1px solid var(--bdr);border-radius:5px;padding:5px 7px}
+.sc2-l{font-size:.48rem;color:var(--mt);text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+.sc2-v{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem}
+.sc2-v.e{color:var(--gn)}
+.sc2-v.g{color:var(--gn)}
+.sc2-v.b{color:var(--rd)}
+.sc2-elite{border-color:var(--gn);box-shadow:0 0 0 1px var(--gn)22}
+.sdiv{border:none;border-top:1px solid var(--bdr);margin:9px 0}
+.slbl{font-family:'Barlow Condensed',sans-serif;font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mt);margin-bottom:5px;padding-bottom:3px;border-bottom:1px solid var(--bdr)}
+/* SCORE BOXES */
+.scd{display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap}
+.sb2{background:var(--s2);border:1px solid var(--bdr);border-radius:8px;padding:8px 11px;text-align:center;flex:1;min-width:68px}
+.sb2-l{font-family:'Barlow Condensed',sans-serif;font-size:.53rem;color:var(--mt);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.sb2-n{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;line-height:1}
+/* GAME CARDS */
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px;margin-bottom:10px}
+.gc{background:var(--s2);border:1px solid var(--bdr);border-radius:7px;padding:8px 10px;font-size:.64rem}
+.gc.fall{border-color:rgba(255,184,0,.28)}
+.gm{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.85rem;margin-bottom:2px}
+.gp{color:var(--mt2);font-size:.6rem;margin-bottom:3px}
+.gs{font-size:.56rem;line-height:1.7;color:var(--mt)}
+/* MISC */
+.empty{text-align:center;padding:40px 20px;color:var(--mt);font-size:.74rem}
+.disc{font-size:.52rem;color:var(--mt);text-align:center;padding:11px;margin-top:6px}
+.unc{color:var(--gd);font-size:.58rem}
+.ta{width:100%;background:var(--s2);border:1px solid var(--bdr2);color:var(--tx);font-family:'DM Mono',monospace;font-size:.58rem;border-radius:6px;padding:7px;resize:vertical;min-height:60px;outline:none;margin-top:5px}
+.ta:focus{border-color:var(--ac)}
+/* SETTINGS */
+.sw-wrap{display:flex;flex-direction:column;gap:11px}
+.sw-grp{background:var(--s2);border:1px solid var(--bdr);border-radius:8px;padding:11px}
+.sw-gt{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mt2);margin-bottom:7px;display:flex;justify-content:space-between;align-items:center}
+.sw-row{display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.sw-lbl{font-size:.61rem;color:var(--mt2);flex:1;min-width:0}
+.sw-n{width:44px;background:var(--s3);border:1px solid var(--bdr2);color:var(--tx);font-family:'DM Mono',monospace;font-size:.68rem;border-radius:4px;padding:3px 5px;text-align:center;outline:none;-webkit-appearance:none}
+.sw-n:focus{border-color:var(--ac)}
+.lbtn{width:21px;height:21px;background:none;border:1px solid var(--bdr);border-radius:3px;cursor:pointer;font-size:.6rem;color:var(--mt);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lbtn.lk{border-color:var(--gd);color:var(--gd);background:rgba(255,184,0,.07)}
+.tot{font-size:.58rem;text-align:right;margin-top:3px;font-weight:600}
+.tok{color:var(--gn)}.terr{color:var(--rd)}
+/* PLAYER SEARCH */
+.psi{width:100%;background:var(--s2);border:1px solid var(--bdr2);color:var(--tx);font-family:'DM Mono',monospace;font-size:.82rem;border-radius:8px;padding:10px 14px 10px 36px;outline:none}
+.psi:focus{border-color:var(--ac)}.psi::placeholder{color:var(--mt)}
+.dd{position:absolute;top:calc(100%+3px);left:0;right:0;background:var(--s2);border:1px solid var(--bdr2);border-radius:8px;max-height:250px;overflow-y:auto;z-index:50;display:none}
+.dd.open{display:block}
+.ddi{padding:8px 12px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bdr)}
+.ddi:hover{background:var(--s3)}.ddi:last-child{border-bottom:none}
+.din{font-size:.74rem}.dim{font-size:.58rem;color:var(--mt2)}
+.pcard{background:var(--s2);border:1px solid var(--bdr2);border-radius:10px;padding:13px;margin-bottom:9px}
+.pcn{font-family:'Bebas Neue',sans-serif;font-size:1.45rem;letter-spacing:2px;color:#fff}
+.pcm{font-size:.58rem;color:var(--mt2);margin-top:2px;margin-bottom:10px}
+.pred-g{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:11px}
+@media(min-width:360px){.pred-g{grid-template-columns:repeat(4,1fr)}}
+.pred-b{background:var(--s3);border:1px solid var(--bdr);border-radius:7px;padding:8px;text-align:center}
+.pred-l{font-family:'Barlow Condensed',sans-serif;font-size:.56rem;color:var(--mt);letter-spacing:.07em;text-transform:uppercase;margin-bottom:3px}
+.pred-v{font-family:'Bebas Neue',sans-serif;font-size:1.65rem;line-height:1}
+.pred-s{font-size:.54rem;color:var(--mt);margin-top:2px}
+.cb2{height:4px;background:var(--bdr);border-radius:2px;margin-top:4px}
+.cf2{height:100%;border-radius:2px;background:var(--ac)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <div><div class="brand">Betting <span>App</span></div><div class="bsub">Prop Intelligence · 2026</div></div>
+    <div class="hr">
+      <button class="btn bu" id="upBtn">📊 Upload Stats</button>
+      <input type="file" id="fi" accept=".xlsx,.xls" style="display:none">
+      <span class="meta" id="meta"></span>
+      <input type="date" id="dp">
+      <button class="btn bp" id="loadBtn" onclick="loadLineups()">▶ Load</button>
+    </div>
+  </div>
+  <div style="padding:0 14px 8px">
+    <button class="btn bg" style="font-size:.65rem;padding:5px 11px" onclick="toggleP()">📋 Paste Lineup CSV</button>
+    <div id="pWrap" style="display:none;margin-top:6px">
+      <div style="font-size:.58rem;color:var(--mt2);margin-bottom:3px">Paste CSV from mlb-lineups.netlify.app — overrides API fetch</div>
+      <textarea class="ta" id="pasteTA" placeholder="Paste lineup CSV here…" style="display:block"></textarea>
+    </div>
+  </div>
+</header>
+<div class="tw">
+  <div class="tabs">
+    <div class="tab active" id="t-bat" onclick="sw('bat')">🏏 Batters</div>
+    <div class="tab" id="t-pit" onclick="sw('pit')">⚾ Pitchers</div>
+    <div class="tab" id="t-srch" onclick="sw('srch')">🔍 Player</div>
+    <div class="tab" id="t-team" onclick="sw('team')">🏟️ Team</div>
+    <div class="tab" id="t-set" onclick="sw('set')">⚙️ Settings</div>
+  </div>
+</div>
+<main id="main"><div class="empty">Upload Combined_Stats.xlsx then tap ▶ Load to fetch today's lineups</div></main>
+<div class="mo" id="mo" onclick="if(event.target===this)closeMo()">
+  <div class="mbox"><div class="mh" id="mh"></div><div class="mb" id="mb"></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+'use strict';
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let aTab='bat',matchups=[],games=[],bSort={c:'sc',d:-1},pMode='k',bMode='hits';
+const AVG={}; // populated from uploaded data
+// ── DB ────────────────────────────────────────────────────────────────────────
+const db={pid:{},bOv:{},pOv:{},vsL:{},vsR:{},vRHB:{},vLHB:{}};
+// ── QUAL ──────────────────────────────────────────────────────────────────────
+let Q={bPA:50,bSp:15,pIP:15,pSp:15};
+// ── WEIGHTS ───────────────────────────────────────────────────────────────────
+const DW={
+  'bh-xw':25,'bh-wob':15,'bh-hh':12,'bh-kn':12,'bh-bb':8,'bh-xops':15,'bh-ops':13,
+  'bh-pxba':28,'bh-phh':22,'bh-pxw':20,'bh-pkn':18,'bh-pbb':8,'bh-psw':4,
+  'bhr-xslg':26,'bhr-hh':20,'bhr-xw':15,'bhr-bb':8,'bhr-iso':12,'bhr-brl':12,'bhr-ba':7,
+  'bhr-pbrl':32,'bhr-phh':24,'bhr-pxw':24,'bhr-pkn':20,
+  'bk-kh':30,'bk-k':20,'bk-xbn':16,'bk-hhn':14,'bk-bbn':10,'bk-swg':10,
+  'bk-pk':30,'bk-psw':26,'bk-pch':18,'bk-pbn':14,'bk-vel':12,
+  'bb-bbh':30,'bb-bb':20,'bb-obp':16,'bb-kn':14,'bb-xw':10,'bb-por':10,
+  'bb-pbb':30,'bb-pcn':24,'bb-pwn':20,'bb-ppk':14,'bb-ppor':12,
+  'ppk-pk':26,'ppk-sw':24,'ppk-ch':18,'ppk-vel':14,'ppk-pbn':18,
+  'ppk-ok':26,'ppk-okh':20,'ppk-hhn':20,'ppk-bbn':18,'ppk-xwn':16,
+  'ppw-pbb':26,'ppw-pcn':24,'ppw-pwn':20,'ppw-ppk':14,'ppw-vel':16,
+  'ppw-obbh':26,'ppw-obb':20,'ppw-okn':24,'ppw-oobp':18,'ppw-oxw':12,
+};
+const GRP={
+  'bh-b':{l:'🎯 Hit — Batter Side',ids:['bh-xw','bh-wob','bh-hh','bh-kn','bh-bb','bh-xops','bh-ops']},
+  'bh-p':{l:'🎯 Hit — Pitcher Side',ids:['bh-pxba','bh-phh','bh-pxw','bh-pkn','bh-pbb','bh-psw']},
+  'bhr-b':{l:'💥 HR — Batter Side',ids:['bhr-xslg','bhr-hh','bhr-xw','bhr-bb','bhr-iso','bhr-brl','bhr-ba']},
+  'bhr-p':{l:'💥 HR — Pitcher Side',ids:['bhr-pbrl','bhr-phh','bhr-pxw','bhr-pkn']},
+  'bk-b':{l:'⚡ K — Batter Side',ids:['bk-kh','bk-k','bk-xbn','bk-hhn','bk-bbn','bk-swg']},
+  'bk-p':{l:'⚡ K — Pitcher Side',ids:['bk-pk','bk-psw','bk-pch','bk-pbn','bk-vel']},
+  'bb-b':{l:'🚶 BB — Batter Side',ids:['bb-bbh','bb-bb','bb-obp','bb-kn','bb-xw','bb-por']},
+  'bb-p':{l:'🚶 BB — Pitcher Side',ids:['bb-pbb','bb-pcn','bb-pwn','bb-ppk','bb-ppor']},
+  'ppk-p':{l:'⚡ P-K — Pitcher',ids:['ppk-pk','ppk-sw','ppk-ch','ppk-vel','ppk-pbn']},
+  'ppk-l':{l:'⚡ P-K — Opp Lineup',ids:['ppk-ok','ppk-okh','ppk-hhn','ppk-bbn','ppk-xwn']},
+  'ppw-p':{l:'🚶 P-BB — Pitcher',ids:['ppw-pbb','ppw-pcn','ppw-pwn','ppw-ppk','ppw-vel']},
+  'ppw-l':{l:'🚶 P-BB — Opp Lineup',ids:['ppw-obbh','ppw-obb','ppw-okn','ppw-oobp','ppw-oxw']},
+};
+const WL={
+  'bh-xw':'xwOBA vs hand','bh-wob':'wOBA vs hand','bh-hh':'HH%','bh-kn':'K% (inv)',
+  'bh-bb':'BB%','bh-xops':'xwOBA overall','bh-ops':'wOBA overall',
+  'bh-pxba':'P xBA allowed','bh-phh':'P HH%','bh-pxw':'P xwOBA','bh-pkn':'P K% (inv)','bh-pbb':'P BB%','bh-psw':'P SwMs% (inv)',
+  'bhr-xslg':'xSLG vs hand','bhr-hh':'HH%','bhr-xw':'xwOBA','bhr-bb':'BB%',
+  'bhr-iso':'ISO vs hand','bhr-brl':'Barrel%','bhr-ba':'BA vs hand',
+  'bhr-pbrl':'P Barrel%','bhr-phh':'P HH%','bhr-pxw':'P xwOBA','bhr-pkn':'P K% (inv)',
+  'bk-kh':'K% vs hand','bk-k':'K% overall','bk-xbn':'xBA (inv)','bk-hhn':'HH% (inv)',
+  'bk-bbn':'BB% (inv)','bk-swg':'SwMs% vs hand',
+  'bk-pk':'P K%','bk-psw':'P SwMs%','bk-pch':'P chase proxy','bk-pbn':'P BB% (inv)','bk-vel':'P velocity',
+  'bb-bbh':'BB% vs hand','bb-bb':'BB% overall','bb-obp':'OBP vs hand',
+  'bb-kn':'K% (inv)','bb-xw':'xwOBA','bb-por':'Weak% (inv)',
+  'bb-pbb':'P BB%','bb-pcn':'P chase (inv)','bb-pwn':'P SwMs% (inv)','bb-ppk':'P K%','bb-ppor':'P Weak%',
+  'ppk-pk':'K%','ppk-sw':'SwMs%','ppk-ch':'Chase proxy','ppk-vel':'Velo','ppk-pbn':'BB% (inv)',
+  'ppk-ok':'Opp K% vs hand','ppk-okh':'Opp K% overall','ppk-hhn':'Opp HH% (inv)',
+  'ppk-bbn':'Opp BB% (inv)','ppk-xwn':'Opp xwOBA (inv)',
+  'ppw-pbb':'BB%','ppw-pcn':'Chase (inv)','ppw-pwn':'SwMs% (inv)','ppw-ppk':'K%','ppw-vel':'Velo (inv)',
+  'ppw-obbh':'Opp BB% vs hand','ppw-obb':'Opp BB% overall',
+  'ppw-okn':'Opp K% (inv)','ppw-oobp':'Opp OBP vs hand','ppw-oxw':'Opp xwOBA',
+};
+const W={...DW},lkd=new Set();
+function gw(id){return(W[id]??DW[id]??10)/100;}
+
+// ── CORE HELPERS ──────────────────────────────────────────────────────────────
+const sf=v=>{const n=parseFloat(v);return isNaN(n)?null:n;};
+const nn=(v,fb=0)=>sf(v)??fb;
+const norm=s=>s?s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/gi,'').toUpperCase().trim():'';
+function scale(v,avg,elite){
+  const vv=nn(v);if(vv===0&&avg!==0)return 50;
+  return Math.min(100,Math.max(0,(vv-avg)/(elite-avg)*50+50));
+}
+function paOpp(o){const x=parseInt(o)||5;return x<=2?4.5:x<=5?4.2:x<=7?3.8:3.4;}
+
+// Split key: which split DB to use for this batter vs this pitcher hand
+function spk(bats,pH){
+  const h=pH==='L'?'L':'R';
+  return(bats==='S')?(h==='L'?'R':'L'):h;
+}
+function getBSp(bid,pH){
+  const bats=db.pid[bid]?.batSideCode||'R';
+  return spk(bats,pH)==='L'?db.vsL[bid]:db.vsR[bid];
+}
+function getPSp(pid,bHand){return bHand==='L'?db.vLHB[pid]:db.vRHB[pid];}
+
+function bQual(bid,pH){
+  const ov=db.bOv[bid],sp=getBSp(bid,pH),is=[];
+  if(!ov){is.push('No stats');return{ok:false,is};}
+  if(nn(ov.pa)<Q.bPA)is.push('Low PA('+nn(ov.pa,0)+'<'+Q.bPA+')');
+  if(!sp||nn(sp.pa)<Q.bSp)is.push('Low split PA('+(sp?nn(sp.pa,0):0)+'<'+Q.bSp+')');
+  return{ok:is.length===0,is};
+}
+function pQual(pid){
+  const ov=db.pOv[pid],is=[];
+  if(!ov){is.push('No stats');return{ok:false,is};}
+  if(nn(ov.p_formatted_ip)<Q.pIP)is.push('Low IP('+nn(ov.p_formatted_ip,1)+'<'+Q.pIP+')');
+  return{ok:is.length===0,is};
+}
+
+// ── SCORING ───────────────────────────────────────────────────────────────────
+
+// ── BATTER GRADES (0-100, higher = better batter for this prop) ───────────────
+function bGradeHit(bid,pH){
+  const bOv=db.bOv[bid],bSp=getBSp(bid,pH);
+  if(!bOv)return null;
+  const sw=bSp&&nn(bSp.pa)>=Q.bSp?1:.6;
+  const xw  =scale(nn(bSp?.xwoba||bOv.xwoba),AVG.b_xwoba||.327,AVG.b_xwoba*1.25||.409)*sw;
+  const wob =scale(nn(bSp?.woba||bOv.woba),AVG.b_woba||.323,AVG.b_woba*1.2||.388)*sw;
+  const xba =scale(nn(bSp?.xba||bOv.xba),AVG.b_xba||.245,AVG.b_xba*1.22||.299)*sw;
+  const obp =scale(nn(bSp?.obp||bOv.on_base_percent),AVG.b_obp||.322,AVG.b_obp*1.22||.393)*sw;
+  const kn  =100-scale(nn(bSp?.k_percent||bOv.k_percent),AVG.b_k||22.7,AVG.b_k*1.4||31.8);
+  const bb  =scale(nn(bSp?.bb_percent||bOv.bb_percent),AVG.b_bb||10.4,AVG.b_bb*1.4||14.6);
+  return Math.round((xw*0.28+wob*0.20+xba*0.20+obp*0.15+kn*0.12+bb*0.05)*10)/10;
+}
+function bGradeHR(bid,pH){
+  const bOv=db.bOv[bid],bSp=getBSp(bid,pH);
+  if(!bOv)return null;
+  const sw=bSp&&nn(bSp.pa)>=Q.bSp?1:.6;
+  const xslg=scale(nn(bSp?.xslg||bOv.xslg),AVG.b_xslg||.410,AVG.b_xslg*1.35||.554)*sw;
+  const iso =scale(nn(bSp?.iso||bOv.xiso),(AVG.b_xslg-AVG.b_xba)||.165,(AVG.b_xslg-AVG.b_xba)*1.7||.281)*sw;
+  const hh  =scale(nn(bSp?.hardhit_percent||bOv.barrel_batted_rate*3.2),AVG.sp_hh||38,AVG.sp_hh*1.35||51.3);
+  const brl =scale(nn(bOv.barrel_batted_rate),AVG.b_barrel||10.3,AVG.b_barrel*1.4||14.4);
+  const xw  =scale(nn(bOv.xwoba),.280,.420);
+  return Math.round((xslg*0.28+iso*0.22+hh*0.20+brl*0.18+xw*0.12)*10)/10;
+}
+function bGradeK(bid,pH){
+  const bOv=db.bOv[bid],bSp=getBSp(bid,pH);
+  if(!bOv)return null;
+  const sw=bSp&&nn(bSp.pa)>=Q.bSp?1:.6;
+  const kh  =scale(nn(bSp?.k_percent||bOv.k_percent),AVG.b_k||22.7,AVG.b_k*1.55||35.2)*sw;
+  const kov =scale(nn(bOv.k_percent),AVG.b_k||22.7,AVG.b_k*1.55||35.2);
+  const xban=100-scale(nn(bSp?.xba||bOv.xba),AVG.b_xba||.245,AVG.b_xba*1.22||.299);
+  const hhn =100-scale(nn(bSp?.hardhit_percent||bOv.barrel_batted_rate*3.2),AVG.sp_hh||38,AVG.sp_hh*1.35||51.3);
+  const swg =scale(nn(bSp?.swing_miss_percent||0),10,28)*sw;
+  return Math.round((kh*0.35+kov*0.20+xban*0.18+hhn*0.15+swg*0.12)*10)/10;
+}
+function bGradeBB(bid,pH){
+  const bOv=db.bOv[bid],bSp=getBSp(bid,pH);
+  if(!bOv)return null;
+  const sw=bSp&&nn(bSp.pa)>=Q.bSp?1:.6;
+  const bbh =scale(nn(bSp?.bb_percent||bOv.bb_percent),AVG.b_bb||10.4,AVG.b_bb*1.5||15.6)*sw;
+  const bbo =scale(nn(bOv.bb_percent),AVG.b_bb||10.4,AVG.b_bb*1.45||15.1);
+  const obp =scale(nn(bSp?.obp||bOv.on_base_percent),AVG.b_obp||.322,AVG.b_obp*1.22||.393)*sw;
+  const kn  =100-scale(nn(bOv.k_percent),AVG.b_k||22.7,AVG.b_k*1.45||32.9);
+  return Math.round((bbh*0.38+bbo*0.22+obp*0.22+kn*0.18)*10)/10;
+}
+
+// ── PITCHER GRADES (0-100, higher = TOUGHER pitcher for this prop) ────────────
+function pGradeHit(pid,bHand){
+  const pOv=db.pOv[pid];if(!pOv)return null;
+  const pSp=getPSp(pid,bHand);
+  // Higher grade = harder pitcher to get a hit against
+  const xw  =100-scale(nn(pSp?.xwoba||pOv.xwoba),AVG.p_xwoba||.306,AVG.p_xwoba*1.2||.367);
+  const xba =100-scale(nn(pSp?.xba||pOv.xba),AVG.p_xba||.235,AVG.p_xba*1.2||.282);
+  const k   =scale(nn(pSp?.k_percent||pOv.k_percent),AVG.p_k||24.3,AVG.p_k*1.3||31.6);
+  const hhn =100-scale(nn(pSp?.hardhit_percent||pOv.barrel_batted_rate*3.2),AVG.sp_hh||38,AVG.sp_hh*1.27||48.3);
+  const woba=100-scale(nn(pSp?.woba||pOv.woba),AVG.p_woba||.287,AVG.p_woba*1.25||.359);
+  return Math.round((xw*0.28+xba*0.24+k*0.20+hhn*0.16+woba*0.12)*10)/10;
+}
+function pGradeHR(pid,bHand){
+  const pOv=db.pOv[pid];if(!pOv)return null;
+  const pSp=getPSp(pid,bHand);
+  const brl =100-scale(nn(pSp?.barrels_per_pa_percent||pOv.barrel_batted_rate),AVG.p_barrel||8.4,AVG.p_barrel*1.5||12.6);
+  const hhn =100-scale(nn(pSp?.hardhit_percent||pOv.barrel_batted_rate*3.2),AVG.sp_hh||38,AVG.sp_hh*1.27||48.3);
+  const xw  =100-scale(nn(pSp?.xwoba||pOv.xwoba),AVG.p_xwoba||.306,AVG.p_xwoba*1.2||.367);
+  const k   =scale(nn(pSp?.k_percent||pOv.k_percent),AVG.p_k||24.3,AVG.p_k*1.3||31.6);
+  return Math.round((brl*0.30+hhn*0.28+xw*0.24+k*0.18)*10)/10;
+}
+function pGradeK(pid,bHand){
+  const pOv=db.pOv[pid];if(!pOv)return null;
+  const pSp=getPSp(pid,bHand);
+  // Higher = pitcher generates more Ks = good for K over bet
+  const k   =scale(nn(pSp?.k_percent||pOv.k_percent),AVG.p_k||24.3,AVG.p_k*1.3||31.6);
+  const swm =scale(nn(pSp?.swing_miss_percent||0),18,34);
+  const bbn =100-scale(nn(pSp?.bb_percent||pOv.bb_percent),AVG.p_bb||8.3,AVG.p_bb*0.6||5.0);
+  const xba =100-scale(nn(pSp?.xba||pOv.xba),AVG.p_xba||.235,AVG.p_xba*1.2||.282);
+  return Math.round((k*0.35+swm*0.30+bbn*0.20+xba*0.15)*10)/10;
+}
+function pGradeBB(pid,bHand){
+  const pOv=db.pOv[pid];if(!pOv)return null;
+  const pSp=getPSp(pid,bHand);
+  // Higher = pitcher walks more batters = good for BB over bet
+  const bb  =scale(nn(pSp?.bb_percent||pOv.bb_percent),AVG.p_bb||8.3,AVG.p_bb*1.6||13.3);
+  const swmn=100-scale(nn(pSp?.swing_miss_percent||0),18,34);
+  const kn  =100-scale(nn(pSp?.k_percent||pOv.k_percent),AVG.p_k||24.3,AVG.p_k*1.3||31.6);
+  const xw  =scale(nn(pSp?.xwoba||pOv.xwoba),AVG.p_xwoba||.306,AVG.p_xwoba*1.18||.361);
+  return Math.round((bb*0.38+swmn*0.26+kn*0.20+xw*0.16)*10)/10;
+}
+
+// ── MATCHUP SCORE — batter grade vs pitcher grade → 0-100 ─────────────────────
+// score = 50 + (bGrade - pGrade) / 2
+// Batter 80 vs Pitcher 80 = 50 (neutral)
+// Batter 80 vs Pitcher 30 = 75 (strong bet)
+// Batter 30 vs Pitcher 80 = 25 (fade)
+function matchupScore(bGrade,pGrade){
+  if(bGrade==null)return null;
+  const pg=pGrade??50; // if no pitcher data use league avg
+  return Math.round(Math.min(100,Math.max(0,50+(bGrade-pg)/2))*10)/10;
+}
+
+// ── WRAPPER FUNCTIONS (keep same interface for buildMatchups) ─────────────────
+function hitSc(bid,pid,pH,order){
+  const bG=bGradeHit(bid,pH);if(bG==null)return null;
+  const bH=db.pid[bid]?.batSideCode||'R';
+  const pG=pGradeHit(pid,bH);
+  const pa=paOpp(order)/4.2;
+  return Math.round(Math.min(100,Math.max(0,(50+(bG-(pG??50))/2)*pa))*10)/10;
+}
+function hrSc(bid,pid,pH,order){
+  const bG=bGradeHR(bid,pH);if(bG==null)return null;
+  const bH=db.pid[bid]?.batSideCode||'R';
+  const pG=pGradeHR(pid,bH);
+  const pa=paOpp(order)/4.2;
+  return Math.round(Math.min(100,Math.max(0,(50+(bG-(pG??50))/2)*pa))*10)/10;
+}
+function kSc(bid,pid,pH,order){
+  const bG=bGradeK(bid,pH);if(bG==null)return null;
+  const bH=db.pid[bid]?.batSideCode||'R';
+  const pG=pGradeK(pid,bH);
+  const pa=paOpp(order)/4.2;
+  return Math.round(Math.min(100,Math.max(0,(50+(bG-(pG??50))/2)*pa))*10)/10;
+}
+function bbSc(bid,pid,pH,order){
+  const bG=bGradeBB(bid,pH);if(bG==null)return null;
+  const bH=db.pid[bid]?.batSideCode||'R';
+  const pG=pGradeBB(pid,bH);
+  const pa=paOpp(order)/4.2;
+  return Math.round(Math.min(100,Math.max(0,(50+(bG-(pG??50))/2)*pa))*10)/10;
+}
+
+// Store grades on matchup for display in player card
+function scoreMatchup(m){
+  if(!m.bid)return;
+  const bH=db.pid[m.bid]?.batSideCode||'R';
+  m.bGradeHit =bGradeHit(m.bid,m.pH);
+  m.bGradeHR  =bGradeHR(m.bid,m.pH);
+  m.bGradeK   =bGradeK(m.bid,m.pH);
+  m.bGradeBB  =bGradeBB(m.bid,m.pH);
+  m.pGradeHit =m.pid?pGradeHit(m.pid,bH):null;
+  m.pGradeHR  =m.pid?pGradeHR(m.pid,bH):null;
+  m.pGradeK   =m.pid?pGradeK(m.pid,bH):null;
+  m.pGradeBB  =m.pid?pGradeBB(m.pid,bH):null;
+  if(m.pid){
+    m.hSc =hitSc(m.bid,m.pid,m.pH,m.order);
+    m.hrSc=hrSc(m.bid,m.pid,m.pH,m.order);
+    m.kSc =kSc(m.bid,m.pid,m.pH,m.order);
+    m.bbSc=bbSc(m.bid,m.pid,m.pH,m.order);
+  }
+}
+
+
+function pKSc(pid,pH,opps){
+  const pOv=db.pOv[pid];if(!pOv)return null;
+  const bH=pH==='L'?'L':'R';
+  function wa(fn){
+    const v=opps.filter(b=>fn(b)!=null);if(!v.length)return null;
+    const tw=v.reduce((s,b)=>s+paOpp(b.order),0);
+    return v.reduce((s,b)=>s+(fn(b)??50)*paOpp(b.order),0)/tw;
+  }
+  const pk=scale(nn(pOv.k_percent),15,32);
+  const pbn=100-scale(nn(pOv.bb_percent),5,14);
+  const ok=wa(b=>{const sp=bH==='L'?db.vsL[b.bid]:db.vsR[b.bid];return scale(nn(sp?.k_percent||db.bOv[b.bid]?.k_percent),15,38);});
+  const okh=wa(b=>scale(nn(db.bOv[b.bid]?.k_percent),15,38));
+  const hhn=wa(b=>{const sp=bH==='L'?db.vsL[b.bid]:db.vsR[b.bid];return 100-scale(nn(sp?.hardhit_percent||35),30,50);});
+  const bbn=wa(b=>{const sp=bH==='L'?db.vsL[b.bid]:db.vsR[b.bid];return 100-scale(nn(sp?.bb_percent||db.bOv[b.bid]?.bb_percent),5,15);});
+  const xwn=wa(b=>100-scale(nn(db.bOv[b.bid]?.xwoba),.280,.390));
+  const pS=pk*gw('ppk-pk')+50*gw('ppk-sw')+50*gw('ppk-ch')+50*gw('ppk-vel')+pbn*gw('ppk-pbn');
+  const lS=(ok??50)*gw('ppk-ok')+(okh??50)*gw('ppk-okh')+(hhn??50)*gw('ppk-hhn')+(bbn??50)*gw('ppk-bbn')+(xwn??50)*gw('ppk-xwn');
+  return Math.round(Math.min(100,(pS+lS)/2)*10)/10;
+}
+function pBBSc(pid,pH,opps){
+  const pOv=db.pOv[pid];if(!pOv)return null;
+  const bH=pH==='L'?'L':'R';
+  function wa(fn){
+    const v=opps.filter(b=>fn(b)!=null);if(!v.length)return null;
+    const tw=v.reduce((s,b)=>s+paOpp(b.order),0);
+    return v.reduce((s,b)=>s+(fn(b)??50)*paOpp(b.order),0)/tw;
+  }
+  const pbb=scale(nn(pOv.bb_percent),5,14);
+  const ppk=scale(nn(pOv.k_percent),15,32);
+  const obbh=wa(b=>{const sp=bH==='L'?db.vsL[b.bid]:db.vsR[b.bid];return scale(nn(sp?.bb_percent||db.bOv[b.bid]?.bb_percent),5,18);});
+  const obb=wa(b=>scale(nn(db.bOv[b.bid]?.bb_percent),5,15));
+  const okn=wa(b=>100-scale(nn(db.bOv[b.bid]?.k_percent),15,35));
+  const oobp=wa(b=>{const sp=bH==='L'?db.vsL[b.bid]:db.vsR[b.bid];return scale(nn(sp?.obp||db.bOv[b.bid]?.on_base_percent),.290,.400);});
+  const oxw=wa(b=>scale(nn(db.bOv[b.bid]?.xwoba),.280,.390));
+  const pS=pbb*gw('ppw-pbb')+50*gw('ppw-pcn')+50*gw('ppw-pwn')+ppk*gw('ppw-ppk')+50*gw('ppw-vel');
+  const lS=(obbh??50)*gw('ppw-obbh')+(obb??50)*gw('ppw-obb')+(okn??50)*gw('ppw-okn')+(oobp??50)*gw('ppw-oobp')+(oxw??50)*gw('ppw-oxw');
+  return Math.round(Math.min(100,(pS+lS)/2)*10)/10;
+}
+function getRat(s){
+  if(s==null)return{l:'—',c:'neutral'};
+  if(s>=72)return{l:'🔒 LOCK',c:'lock'};
+  if(s>=62)return{l:'🔥 STRONG',c:'hot'};
+  if(s>=52)return{l:'⚡ LEAN',c:'lean'};
+  return{l:'—',c:'neutral'};
+}
+
+// ── CHIPS ─────────────────────────────────────────────────────────────────────
+function chips(bid,pid,pH,mode){
+  const bOv=db.bOv[bid],bSp=getBSp(bid,pH),pOv=db.pOv[pid];
+  const bH=db.pid[bid]?.batSideCode||'R';
+  const pSp=getPSp(pid,bH);
+  const arr=[];
+  function ch(lbl,v,avg,elite,inv=false){
+    const s=scale(v,avg,elite),e=inv?100-s:s;
+    if(e>=75)arr.push({lbl,cls:'e'});
+    else if(e>=62)arr.push({lbl,cls:'g'});
+    else if(e<=30)arr.push({lbl,cls:'b'});
+  }
+  if(mode==='hits'){
+    ch('xwOBA/H',nn(bSp?.xwoba||bOv?.xwoba),.280,.390);
+    ch('HH%',nn(bSp?.hardhit_percent||bOv?.barrel_batted_rate*3),30,50);
+    ch('K%',nn(bSp?.k_percent||bOv?.k_percent),15,35,true);
+    ch('P xBA',nn(pSp?.xba||pOv?.xba),.200,.280);
+    ch('P K%',nn(pSp?.k_percent||pOv?.k_percent),15,30,true);
+  }else if(mode==='hr'){
+    ch('xSLG/H',nn(bSp?.xslg),.320,.560);
+    ch('HH%',nn(bSp?.hardhit_percent||bOv?.barrel_batted_rate*3),30,50);
+    ch('Brl%',nn(bOv?.barrel_batted_rate),3,15);
+    ch('P Brl%',nn(pSp?.barrels_per_pa_percent||pOv?.barrel_batted_rate),3,12);
+  }else if(mode==='k'){
+    ch('K%/H',nn(bSp?.k_percent||bOv?.k_percent),15,38);
+    ch('P K%',nn(pSp?.k_percent||pOv?.k_percent),15,32,true);
+    ch('P SwMs',nn(pSp?.swing_miss_percent||0),18,35,true);
+  }else{
+    ch('BB%/H',nn(bSp?.bb_percent||bOv?.bb_percent),5,18);
+    ch('OBP/H',nn(bSp?.obp||bOv?.on_base_percent),.290,.400);
+    ch('P BB%',nn(pSp?.bb_percent||pOv?.bb_percent),5,14);
+  }
+  return arr.slice(0,5).map(c=>`<span class="chip ${c.cls}">${c.lbl}</span>`).join('');
+}
+function pChips(pid,mode){
+  const pOv=db.pOv[pid];if(!pOv)return'';
+  const arr=[];
+  function ch(lbl,v,avg,elite,inv=false){
+    const s=scale(v,avg,elite),e=inv?100-s:s;
+    if(e>=75)arr.push({lbl,cls:'e'});
+    else if(e>=62)arr.push({lbl,cls:'g'});
+    else if(e<=30)arr.push({lbl,cls:'b'});
+  }
+  if(mode==='k'){ch('K%',nn(pOv.k_percent),15,32,true);ch('BB%',nn(pOv.bb_percent),5,14);}
+  else{ch('BB%',nn(pOv.bb_percent),5,14);ch('K%',nn(pOv.k_percent),15,32,true);}
+  ch('xwOBA',nn(pOv.xwoba),.270,.360);
+  return arr.slice(0,4).map(c=>`<span class="chip ${c.cls}">${c.lbl}</span>`).join('');
+}
+
+// ── FORMAT ────────────────────────────────────────────────────────────────────
+const nf=(v,d=1,p=false)=>{const f=parseFloat(v);if(isNaN(f)||f===0)return'<span style="color:#1e3050">—</span>';return f.toFixed(d)+(p?'%':'');};
+const hc=h=>h==='L'?'#60a5fa':'#f87171';
+function sbar(s){
+  if(s==null)return'<span style="color:#1e3050">—</span>';
+  const c=s>=72?'var(--rd)':s>=62?'var(--gd)':s>=52?'var(--ac)':'var(--mt)';
+  return`<div class="sb"><span class="sn" style="color:${c}">${s}</span><div class="st"><div class="sf" style="width:${Math.min(100,s)}%;background:${c}"></div></div></div>`;
+}
+function bdg(r){return`<span class="bdg ${r.c}">${r.l}</span>`;}
+// sv(label, displayVal, raw, avgVal, goodDir, isPitcher)
+// goodDir: 'high' = higher raw value is better, 'low' = lower raw value is better
+// isPitcher: colors from BATTER perspective — green means good for BATTER (hittable pitcher)
+function sv(lbl, val, raw, avgVal, goodDir='high', isPitcher=false){
+  let cls='', outline=false;
+  if(raw!=null && avgVal!=null && avgVal!==0){
+    // pct > 0 means raw is better than avg in the goodDir direction
+    const pct = goodDir==='high'
+      ? (raw - avgVal) / (avgVal * 0.3)
+      : (avgVal - raw) / (avgVal * 0.3);
+    // For pitcher section: we want green when the pitcher is WEAK (good for batter)
+    // A weak pitcher has HIGH xwOBA allowed, LOW K% etc.
+    // goodDir='low' for pitcher xwOBA means lower = tougher = bad for batter
+    // So pct>0 means pitcher is tougher = bad for batter = show red
+    // isPitcher flips: pct>0 = tougher pitcher = red; pct<0 = weaker pitcher = green
+    const eff = isPitcher ? -pct : pct;
+    if(eff >= 0.8){cls='e';outline=true;}
+    else if(eff >= 0.25){cls='g';}
+    else if(eff <= -0.25){cls='b';}
+  }
+  return`<div class="sc2${outline?' sc2-elite':''}"><div class="sc2-l">${lbl}</div><div class="sc2-v ${cls}">${val}</div></div>`;
+}
+function pb(lbl,sc2,rat){
+  const c=rat.c==='lock'?'var(--rd)':rat.c==='hot'?'var(--gd)':rat.c==='lean'?'var(--ac)':'var(--mt)';
+  return`<div class="pred-b"><div class="pred-l">${lbl}</div><div class="pred-v" style="color:${c}">${sc2??'—'}</div><div class="pred-s">${bdg(rat)}</div></div>`;
+}
+
+// ── UPLOAD ────────────────────────────────────────────────────────────────────
+
+
+function parseWB(wb){
+  // Map every sheet by name AND by index position for iOS Safari reliability
+  const byName={};
+  wb.SheetNames.forEach((n,i)=>{
+    const data=XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:null});
+    byName[n]=data;
+  });
+
+  // Helper: get sheet by trying multiple name variants
+  function gs(name){
+    return byName[name]
+      || byName[wb.SheetNames.find(n=>n.toLowerCase()===name.toLowerCase())]
+      || byName[wb.SheetNames.find(n=>n.toLowerCase().replace(/\s/g,'')===name.toLowerCase().replace(/\s/g,''))]
+      || null;
+  }
+
+  // Helper: load a sheet into a db object keyed by player_id
+  function load(dbObj, sheetName){
+    const rows=gs(sheetName)||[];
+    rows.forEach(r=>{
+      const k=r.player_id??r.playerId;
+      if(k!=null)dbObj[String(k)]=r;
+    });
+    return rows.length;
+  }
+
+  db.pid={};db.bOv={};db.pOv={};db.vsL={};db.vsR={};db.vRHB={};db.vLHB={};
+  db.teamId={};db.teamName={};
+
+  // Team ID sheet
+  const teamRows=gs('Team ID')||[];
+  teamRows.forEach(r=>{
+    if(r.team_id&&r.team_name){
+      db.teamId[String(r.team_id)]=r.team_name;
+      db.teamName[r.team_name]=String(r.team_id);
+    }
+  });
+
+  // All other sheets
+  load(db.pid,'Player ID');
+  load(db.bOv,'Batter Stats');
+  load(db.pOv,'Pitcher Stats');
+  load(db.vsL,'VS LHP');
+  load(db.vsR,'VS RHP');
+  load(db.vRHB,'P VS RHB');
+  load(db.vLHB,'P VS LHB');
+
+  // Build teamPitchers lookup: team_id -> array of pitchers
+  db.teamPitchers={};
+  Object.entries(db.pid).forEach(([id,p])=>{
+    if(!p.team_id)return;
+    const posCode=p.primaryPositionCode||'';
+    const posAbbr=p.primaryPositionAbbreviation||'';
+    const posType=p.primaryPositionType||'';
+    if(posCode==='1'||posAbbr==='P'||posType==='Pitcher'){
+      const tid=String(p.team_id);
+      if(!db.teamPitchers[tid])db.teamPitchers[tid]=[];
+      db.teamPitchers[tid].push({
+        id,
+        name:p.fullName||'',
+        hand:p.pitchHandCode==='L'?'L':'R',
+        hasStats:!!(db.pOv[id]||db.vRHB[id]||db.vLHB[id]),
+      });
+    }
+  });
+
+  // Build name→ID lookup from all available sheets (names are "Last, First" format)
+  // This replaces the Player ID sheet for matching purposes
+  db.nameToId={};
+  function addName(r){
+    const id=String(r.player_id??'');
+    if(!id)return;
+    // From split sheets: player_name = "Last, First"
+    if(r.player_name){
+      const parts=r.player_name.split(',');
+      if(parts.length>=2){
+        const last=parts[0].trim(),first=parts[1].trim();
+        const key1=norm(first+' '+last); // "First Last"
+        const key2=norm(last+' '+first); // "Last First"
+        db.nameToId[key1]=id;
+        db.nameToId[key2]=id;
+      }
+      db.nameToId[norm(r.player_name)]=id;
+    }
+    // From leaderboard sheets: last_name, first_name = "Last, First" in one field
+    const lnfn=r['last_name, first_name']||r.last_name_first_name||'';
+    if(lnfn){
+      const parts=lnfn.split(',');
+      if(parts.length>=2){
+        const last=parts[0].trim(),first=parts[1].trim();
+        db.nameToId[norm(first+' '+last)]=id;
+        db.nameToId[norm(last+' '+first)]=id;
+      }
+    }
+  }
+  [db.vsL,db.vsR,db.vRHB,db.vLHB,db.bOv,db.pOv].forEach(dbObj=>{
+    Object.values(dbObj).forEach(addName);
+  });
+
+  // Compute real averages from uploaded data
+  function davg(dbObj,col){
+    const vals=Object.values(dbObj).map(r=>parseFloat(r[col])).filter(v=>!isNaN(v)&&v>0);
+    return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+  }
+  AVG.b_k      = davg(db.bOv,'k_percent')      ||22.7;
+  AVG.b_bb     = davg(db.bOv,'bb_percent')     ||10.4;
+  AVG.b_avg    = davg(db.bOv,'batting_avg')    ||0.237;
+  AVG.b_slg    = davg(db.bOv,'slg_percent')    ||0.386;
+  AVG.b_obp    = davg(db.bOv,'on_base_percent')||0.322;
+  AVG.b_xba    = davg(db.bOv,'xba')            ||0.245;
+  AVG.b_xslg   = davg(db.bOv,'xslg')           ||0.410;
+  AVG.b_woba   = davg(db.bOv,'woba')            ||0.323;
+  AVG.b_xwoba  = davg(db.bOv,'xwoba')           ||0.327;
+  AVG.b_barrel = davg(db.bOv,'barrel_batted_rate')||10.3;
+  AVG.b_poor   = davg(db.bOv,'poorlyweak_percent')||5.6;
+  AVG.p_k      = davg(db.pOv,'k_percent')      ||24.3;
+  AVG.p_bb     = davg(db.pOv,'bb_percent')     ||8.3;
+  AVG.p_xba    = davg(db.pOv,'xba')            ||0.235;
+  AVG.p_xslg   = davg(db.pOv,'xslg')           ||0.381;
+  AVG.p_woba   = davg(db.pOv,'woba')            ||0.287;
+  AVG.p_xwoba  = davg(db.pOv,'xwoba')           ||0.306;
+  AVG.p_barrel = davg(db.pOv,'barrel_batted_rate')||8.4;
+  // Split sheet averages — use k_percent/bb_percent/woba from split data
+  AVG.sp_k     = davg(db.vsR,'k_percent')      ||AVG.b_k;
+  AVG.sp_bb    = davg(db.vsR,'bb_percent')     ||AVG.b_bb;
+  AVG.sp_woba  = davg(db.vsR,'woba')            ||AVG.b_woba;
+  AVG.sp_xwoba = davg(db.vsR,'xwoba')           ||AVG.b_xwoba;
+  AVG.sp_obp   = davg(db.vsR,'obp')             ||AVG.b_obp;
+  AVG.sp_hh    = davg(db.vsR,'hardhit_percent') ||38.0;
+}
+
+// Name → player_id lookup with accent normalization
+function findId(name){
+  if(!name)return null;
+  const nm=norm(name);
+
+  // 1. Try nameToId lookup built from sheet data
+  if(db.nameToId&&db.nameToId[nm])return db.nameToId[nm];
+
+  // 2. Try suffix-stripped version (Jr., Sr., III etc.)
+  const stripped=nm.replace(/\s+(JR|SR|II|III|IV)\.?$/,'').trim();
+  if(db.nameToId&&db.nameToId[stripped])return db.nameToId[stripped];
+
+  // 3. Try reversed order (Last First → First Last)
+  const pts=nm.split(' ');
+  if(pts.length>=2){
+    const rev=pts.slice(1).join(' ')+' '+pts[0];
+    if(db.nameToId&&db.nameToId[rev])return db.nameToId[rev];
+  }
+
+  // 4. Fallback: search Player ID sheet if loaded
+  if(Object.keys(db.pid).length){
+    for(const[id,p]of Object.entries(db.pid)){
+      if(norm(p.fullName||'')===nm)return id;
+    }
+  }
+  return null;
+}
+
+// ── MLB API — exact code from mlb-lineups.netlify.app ────────────────────────
+const MLB='https://statsapi.mlb.com';
+
+async function mlbGet(path){
+  const r=await fetch(MLB+'/'+path,{headers:{Accept:'application/json'}});
+  if(!r.ok)throw new Error('MLB API error '+r.status);
+  return r.json();
+}
+
+async function getPitchHand(id){
+  if(!id)return'RHP';
+  // Check our Player ID sheet first
+  const p=db.pid[String(id)];
+  if(p)return p.pitchHandCode==='L'?'LHP':'RHP';
+  try{
+    const d=await mlbGet('api/v1/people/'+id);
+    const c=d?.people?.[0]?.pitchHand?.code;
+    return c==='L'?'LHP':'RHP';
+  }catch{return'RHP';}
+}
+
+function extractLineup(players,team,opp,starter,hand,unconfirmed){
+  if(!players||typeof players!=='object')return[];
+  return Object.values(players)
+    .filter(p=>p.battingOrder&&p.person?.fullName)
+    .map(p=>({
+      name:p.person.fullName,
+      order:parseInt(String(p.battingOrder)[0])||null,
+      bats:p.batSide?.code||'R',
+      mlbId:p.person.id||null,
+    }))
+    .filter(p=>p.order)
+    .sort((a,b)=>a.order-b.order)
+    .map(p=>({
+      name:p.name,
+      order:p.order,
+      bats:p.bats,
+      mlbId:p.mlbId,
+      team,opp,
+      pn:starter,
+      ph:hand.includes('L')?'L':'R',
+      unc:unconfirmed?true:false,
+      pitId:null,
+    }));
+}
+
+async function getYesterdayLineup(teamName,todayPitcher,todayHand){
+  const yest=new Date();
+  yest.setDate(yest.getDate()-1);
+  const yd=yest.toISOString().split('T')[0];
+  try{
+    const s=await mlbGet('api/v1/schedule?sportId=1&startDate='+yd+'&endDate='+yd);
+    const gms=s?.dates?.[0]?.games??[];
+    const yg=gms.find(g=>g.teams?.home?.team?.name===teamName||g.teams?.away?.team?.name===teamName);
+    if(!yg)return[];
+    const gd=await mlbGet('api/v1.1/game/'+yg.gamePk+'/feed/live');
+    const isHome=gd?.gameData?.teams?.home?.name===teamName;
+    const players=isHome?gd?.liveData?.boxscore?.teams?.home?.players??{}:gd?.liveData?.boxscore?.teams?.away?.players??{};
+    const opp=isHome?gd?.gameData?.teams?.away?.name??'?':gd?.gameData?.teams?.home?.name??'?';
+    return extractLineup(players,teamName,opp,todayPitcher,todayHand,true);
+  }catch{return[];}
+}
+
+async function loadLineups(){
+  const btn=document.getElementById('loadBtn');
+  btn.disabled=true;btn.textContent='⏳';
+  const date=document.getElementById('dp').value||todayStr;
+
+  try{
+    setMain('<div class="empty">⚾ Fetching lineups for '+date+'…</div>');
+    let allL=[],gr=[];
+
+    // If lineup file uploaded, use that instead of API
+    const paste=document.getElementById('pasteTA')?.value?.trim();
+    if(paste&&paste.length>20){
+      const p=parseCSV(paste);allL=p.l;gr=p.g;
+    } else {
+      // Fetch from MLB API — exact same logic as mlb-lineups.netlify.app
+      const sched=await mlbGet('api/v1/schedule?sportId=1&startDate='+date+'&endDate='+date);
+      const gms=sched?.dates?.[0]?.games??[];
+
+      if(!gms.length){
+        setMain('<div class="empty">No games found for '+date+'</div>');
+        btn.disabled=false;btn.textContent='▶ Load';
+        return;
+      }
+
+      await Promise.all(gms.map(async g=>{
+        try{
+          const gd=await mlbGet('api/v1.1/game/'+g.gamePk+'/feed/live');
+          const homeTeam=gd?.gameData?.teams?.home?.name??null;
+          const awayTeam=gd?.gameData?.teams?.away?.name??null;
+          const hSP=gd?.gameData?.probablePitchers?.home?.fullName??'TBD';
+          const aSP=gd?.gameData?.probablePitchers?.away?.fullName??'TBD';
+          const hId=gd?.gameData?.probablePitchers?.home?.id;
+          const aId=gd?.gameData?.probablePitchers?.away?.id;
+          const [hHand,aHand]=await Promise.all([getPitchHand(hId),getPitchHand(aId)]);
+
+          const homePlayers=gd?.liveData?.boxscore?.teams?.home?.players??{};
+          const awayPlayers=gd?.liveData?.boxscore?.teams?.away?.players??{};
+
+          let awayRows=extractLineup(awayPlayers,awayTeam,homeTeam,hSP,hHand,false);
+          let homeRows=extractLineup(homePlayers,homeTeam,awayTeam,aSP,aHand,false);
+          let awayFallback=false,homeFallback=false;
+
+          if(!awayRows.length&&awayTeam){
+            awayRows=await getYesterdayLineup(awayTeam,hSP,hHand);
+            if(awayRows.length)awayFallback=true;
+          }
+          if(!homeRows.length&&homeTeam){
+            homeRows=await getYesterdayLineup(homeTeam,aSP,aHand);
+            if(homeRows.length)homeFallback=true;
+          }
+
+          allL.push(...awayRows,...homeRows);
+          gr.push({
+            ht:homeTeam,at:awayTeam,
+            hSP:{n:hSP,h:hHand},aSP:{n:aSP,h:aHand},
+            hL:homeRows,aL:awayRows,
+            hF:homeFallback,aF:awayFallback,
+          });
+        }catch{
+          gr.push({
+            ht:g.teams?.home?.team?.name??'?',
+            at:g.teams?.away?.team?.name??'?',
+            hSP:{n:'TBD',h:'RHP'},aSP:{n:'TBD',h:'RHP'},
+            hL:[],aL:[],hF:false,aF:false,
+          });
+        }
+      }));
+    }
+
+    games=gr;
+    buildMatchups(allL);
+    renderTab();
+
+  }catch(err){
+    setMain('<div class="empty">Error: '+err.message+'</div>');
+  }
+
+  btn.disabled=false;btn.textContent='▶ Load';
+}
+
+
+function parseCSV(raw){
+  const lines=raw.trim().split('\n').filter(l=>l.trim());
+  function sl(line){
+    const c=[];let cur='',inQ=false;
+    for(const ch of line){
+      if(ch==='"')inQ=!inQ;
+      else if(ch===','&&!inQ){c.push(cur.trim());cur='';}
+      else cur+=ch;
+    }
+    c.push(cur.trim());
+    return c.map(s=>s.replace(/^"|"$/g,'').trim());
+  }
+
+  // Check if first row is a header
+  const first=sl(lines[0]);
+  const hasHeader=/team|player|order/i.test(first.join(','));
+  const dataLines=hasHeader?lines.slice(1):lines;
+
+  // Column order from mlb-lineups.netlify.app:
+  // Team,Opponent,OpposingStarter,OpposingStarterHand,BattingOrder,PlayerName,Confirmed
+  const l=dataLines.map(line=>{
+    const v=sl(line);
+    if(v.length<6)return null;
+    const team=v[0],opp=v[1],pn=v[2],handRaw=v[3],order=parseInt(v[4])||5,name=v[5],conf=v[6]||'YES';
+    if(!name)return null;
+    return{
+      name,order,bats:'R',mlbId:null,
+      team,opp,pn,
+      ph:handRaw.includes('L')?'L':'R',
+      unc:conf.toUpperCase()==='NO',
+      pitId:null,
+    };
+  }).filter(Boolean);
+
+  const gmap={};
+  l.forEach(lr=>{
+    const k=lr.team+'|'+lr.opp;
+    if(!gmap[k])gmap[k]={ht:lr.opp,at:lr.team,hSP:{n:lr.pn,h:lr.ph},aSP:{n:'',h:'RHP'},hL:[],aL:[],hF:false,aF:false};
+    gmap[k].aL.push(lr);
+    if(lr.unc)gmap[k].aF=true;
+  });
+  return{l,g:Object.values(gmap)};
+}
+
+
+function buildMatchups(lineups){
+  matchups=[];
+  lineups.forEach(lr=>{
+    const bid=lr.mlbId?String(lr.mlbId):findId(lr.name);
+    const pid=lr.pitId?String(lr.pitId):findId(lr.pn);
+    const pH=lr.ph||'R';
+    const q=bid?bQual(bid,pH):{ok:false,is:['No ID']};
+    const pq=pid?pQual(pid):{ok:false,is:['No ID']};
+    // Infer bats from which split sheet has data (vsL=bats R vs LHP, vsR=bats R vs RHP)
+    const inferredBats=db.pid[bid]?.batSideCode||lr.bats||'R';
+    const m={...lr,bid,pid,pH,bats:inferredBats,q,pq,hSc:null,hrSc:null,kSc:null,bbSc:null,pKSc:null,pBBSc:null};
+    scoreMatchup(m);
+    // Flag partial data
+    const bSp2=getBSp(bid,pH);
+    const bH2=db.pid[bid]?.batSideCode||'R';
+    const pSp2=pid?getPSp(pid,bH2):null;
+    m.partial=!!(bSp2&&nn(bSp2.pa)<Q.bSp)||(!pSp2&&!!pid);
+    m.partialReason=[];
+    if(bSp2&&nn(bSp2.pa)<Q.bSp)m.partialReason.push('Low split PA');
+    if(!pSp2&&pid)m.partialReason.push('No pitcher split data');
+    matchups.push(m);
+  });
+  const pSeen=new Set();
+  matchups.forEach(m=>{
+    if(!m.pid||pSeen.has(m.pid))return;
+    pSeen.add(m.pid);
+    const opps=matchups.filter(r=>r.pid===m.pid&&r.bid).map(r=>({bid:r.bid,order:r.order}));
+    const pkVal=pKSc(m.pid,m.pH,opps);
+    const pbVal=pBBSc(m.pid,m.pH,opps);
+    matchups.filter(r=>r.pid===m.pid).forEach(r=>{r.pKSc=pkVal;r.pBBSc=pbVal;});
+  });
+}
+
+function toggleP(){
+  const w=document.getElementById('pWrap');
+  if(w)w.style.display=w.style.display==='none'?'block':'none';
+}
+function recalcAll(){
+  if(!matchups.length)return;
+  matchups.forEach(m=>scoreMatchup(m));
+  renderTab();
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+let teamState={team:null,mode:'bat',stat:'hits'};
+function sw(tab){
+  aTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('t-'+tab)?.classList.add('active');
+  renderTab();
+}
+function renderTab(){
+  if(aTab==='bat')renderBat();
+  else if(aTab==='pit')renderPit();
+  else if(aTab==='srch')renderSrch();
+  else if(aTab==='team')renderTeam();
+  else renderSet();
+}
+function setMain(h){document.getElementById('main').innerHTML=h;}
+
+// ── BATTER TAB ────────────────────────────────────────────────────────────────
+function renderBat(){
+  if(!matchups.length){setMain('<div class="empty">Upload stats + load lineups to begin</div>');return;}
+  const sk={hits:'hSc',hr:'hrSc',k:'kSc',bb:'bbSc'}[bMode];
+  const data=matchups.filter(m=>m.bid).sort((a,b)=>{
+    if(bSort.c==='name'){return a.name.localeCompare(b.name)*bSort.d;}
+    if(bSort.c==='order'){return(a.order-b.order)*bSort.d;}
+    return((b[sk]??-1)-(a[sk]??-1))*bSort.d;
+  });
+  const lk=data.filter(m=>(m[sk]??0)>=72).length;
+  const st=data.filter(m=>(m[sk]??0)>=62&&(m[sk]??0)<72).length;
+  const ln=data.filter(m=>(m[sk]??0)>=52&&(m[sk]??0)<62).length;
+  const arr=bSort.d===-1?'↓':'↑';
+  function th(c,l,left=false){const s=bSort.c===c;return`<th class="${left?'l ':''}${s?'srt':''}" onclick="sortB('${c}')">${l}${s?' '+arr:''}</th>`;}
+  const rows=data.map((m,i)=>{
+    const sc2=m[sk];const r=getRat(sc2);
+    const rc=r.c==='lock'?'lr':r.c==='hot'?'hr2':r.c==='lean'?'lnr':'';
+    const bOv=db.bOv[m.bid],bSp=getBSp(m.bid,m.pH);
+    const pOv=db.pOv[m.pid],pSp=m.pid&&m.bid?getPSp(m.pid,db.pid[m.bid]?.batSideCode||'R'):null;
+    const why=m.bid&&m.pid?chips(m.bid,m.pid,m.pH,bMode):'';
+    const partialNote=m.partial&&m.partialReason?.length?`<span class="chip n" title="${m.partialReason.join(', ')}">⚠ Partial</span>`:'';
+    const qw=!m.q.ok?`<span title="${m.q.is.join(', ')}" style="color:var(--mt);cursor:help"> ⚠</span>`:'';
+    let sc3='';
+    if(bMode==='hits'){sc3=`<td>${nf(nn(bSp?.xwoba||bOv?.xwoba),3)}</td><td>${nf(nn(bSp?.woba||bOv?.woba),3)}</td><td>${nf(nn(bSp?.k_percent||bOv?.k_percent),1,true)}</td><td style="color:var(--mt2);font-size:.6rem">${nf(nn(bSp?.pa),0)}</td><td>${nf(nn(pSp?.xba||pOv?.xba),3)}</td><td>${nf(nn(pSp?.xwoba||pOv?.xwoba),3)}</td><td>${nf(nn(pSp?.k_percent||pOv?.k_percent),1,true)}</td>`;}
+    else if(bMode==='hr'){sc3=`<td>${nf(nn(bSp?.xslg),3)}</td><td>${nf(nn(bSp?.iso),3)}</td><td>${nf(nn(bSp?.hardhit_percent||bOv?.barrel_batted_rate*3),1,true)}</td><td>${nf(nn(bOv?.barrel_batted_rate),1,true)}</td><td style="color:var(--mt2);font-size:.6rem">${nf(nn(bSp?.pa),0)}</td><td>${nf(nn(pSp?.barrels_per_pa_percent||pOv?.barrel_batted_rate),1,true)}</td><td>${nf(nn(pSp?.xwoba||pOv?.xwoba),3)}</td>`;}
+    else if(bMode==='k'){sc3=`<td>${nf(nn(bSp?.k_percent||bOv?.k_percent),1,true)}</td><td>${nf(nn(bOv?.k_percent),1,true)}</td><td>${nf(nn(bSp?.swing_miss_percent),1,true)}</td><td style="color:var(--mt2);font-size:.6rem">${nf(nn(bSp?.pa),0)}</td><td>${nf(nn(pSp?.k_percent||pOv?.k_percent),1,true)}</td><td>${nf(nn(pSp?.swing_miss_percent),1,true)}</td><td>${nf(nn(pSp?.bb_percent||pOv?.bb_percent),1,true)}</td>`;}
+    else{sc3=`<td>${nf(nn(bSp?.bb_percent||bOv?.bb_percent),1,true)}</td><td>${nf(nn(bOv?.bb_percent),1,true)}</td><td>${nf(nn(bSp?.obp||bOv?.on_base_percent),3)}</td><td style="color:var(--mt2);font-size:.6rem">${nf(nn(bSp?.pa),0)}</td><td>${nf(nn(pSp?.bb_percent||pOv?.bb_percent),1,true)}</td><td>${nf(nn(pOv?.poorlyweak_percent),1,true)}</td>`;}
+    return`<tr class="${rc}" onclick="openBMo(${matchups.indexOf(m)})">
+      <td>${sbar(sc2)}</td><td>${bdg(r)}</td>
+      <td class="l"><strong>${m.name}</strong>${m.unc?'<span class="unc"> ⚠</span>':''}${qw}</td>
+      <td class="l" style="color:var(--mt2)">${m.team}</td>
+      <td style="color:var(--mt2)">${m.order}</td>
+      <td><span style="color:${hc(m.pH)};font-weight:700">${m.pH==='L'?'LHP':'RHP'}</span></td>
+      <td class="l" style="max-width:108px;overflow:hidden;text-overflow:ellipsis">${m.pn||'TBD'}</td>
+      ${sc3}
+      <td><div class="why">${why}${partialNote}</div></td>
+    </tr>`;
+  }).join('');
+  const mL={hits:'Hit Score',hr:'HR Score',k:'K Score',bb:'BB Score'}[bMode];
+  let shdr='';
+  if(bMode==='hits')shdr='<th>xwOBA/H</th><th>wOBA/H</th><th>K%/H</th><th>PA</th><th>P xBA</th><th>P xwOBA</th><th>P K%</th>';
+  else if(bMode==='hr')shdr='<th>xSLG/H</th><th>ISO/H</th><th>HH%/H</th><th>Brl%</th><th>PA</th><th>P Brl%</th><th>P xwOBA</th>';
+  else if(bMode==='k')shdr='<th>K%/H</th><th>K%</th><th>SwMs%</th><th>PA</th><th>P K%</th><th>P SwMs%</th><th>P BB%</th>';
+  else shdr='<th>BB%/H</th><th>BB%</th><th>OBP/H</th><th>PA</th><th>P BB%</th><th>P Wk%</th>';
+  setMain(`
+    <div class="cb">
+      <select class="ms" onchange="bMode=this.value;renderBat()">
+        <option value="hits" ${bMode==='hits'?'selected':''}>🎯 Hit Probability</option>
+        <option value="hr" ${bMode==='hr'?'selected':''}>💥 HR Probability</option>
+        <option value="k" ${bMode==='k'?'selected':''}>⚡ K Estimate</option>
+        <option value="bb" ${bMode==='bb'?'selected':''}>🚶 BB Estimate</option>
+      </select>
+      <div class="sw"><span class="si">🔍</span><input type="text" placeholder="Filter name…" oninput="filt(this.value,'bTb')"></div>
+    </div>
+    <div class="sum">
+      <div class="pill lk"><span class="pn">${lk}</span>🔒 Lock</div>
+      <div class="pill ht"><span class="pn">${st}</span>🔥 Strong</div>
+      <div class="pill ln"><span class="pn">${ln}</span>⚡ Lean</div>
+      <div class="pill"><span class="pn">${data.length}</span>Batters</div>
+    </div>
+    ${gcards()}
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        ${th('sc',mL)}<th>Rating</th>
+        ${th('name','Batter',true)}${th('','Team',true)}${th('order','#')}
+        <th>vs</th>${th('','Pitcher',true)}
+        ${shdr}<th class="l">Why</th>
+      </tr></thead>
+      <tbody id="bTb">${rows}</tbody>
+    </table></div>
+    <div class="disc">⚠️ For entertainment purposes only. Please gamble responsibly.</div>
+  `);
+}
+function sortB(c){if(bSort.c===c)bSort.d*=-1;else{bSort.c=c;bSort.d=c==='name'?1:-1;}renderBat();}
+function filt(q,id){document.querySelectorAll('#'+id+' tr').forEach(r=>{r.style.display=!q||r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none';});}
+
+function gcards(){
+  if(!games.length)return'';
+  const c=games.map(g=>{
+    const hw=hc(g.hSP?.h||'R'),aw=hc(g.aSP?.h||'R'),fall=g.hF||g.aF;
+    return`<div class="gc${fall?' fall':''}">
+      <div class="gm">${g.at||'?'} <span style="color:var(--mt)">@</span> ${g.ht||'?'}</div>
+      <div class="gp"><span style="color:${aw}">${g.aSP?.h==='L'?'LHP':'RHP'}</span> ${g.aSP?.n||'TBD'} vs <span style="color:${hw}">${g.hSP?.h==='L'?'LHP':'RHP'}</span> ${g.hSP?.n||'TBD'}</div>
+      <div class="gs">
+        <div>${g.at}: ${g.aF?'<span style="color:var(--gd)">⚠ Unconfirmed</span>':'<span style="color:var(--gn)">✓ Confirmed</span>'}</div>
+        <div>${g.ht}: ${g.hF?'<span style="color:var(--gd)">⚠ Unconfirmed</span>':'<span style="color:var(--gn)">✓ Confirmed</span>'}</div>
+      </div>
+    </div>`;
+  }).join('');
+  return`<details style="margin-bottom:10px"><summary style="font-family:'Barlow Condensed',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mt);cursor:pointer;padding:3px 0">▶ Today's Games</summary><div class="gg" style="margin-top:7px">${c}</div></details>`;
+}
+
+// ── PITCHER TAB ───────────────────────────────────────────────────────────────
+function renderPit(){
+  if(!matchups.length){setMain('<div class="empty">Load lineups first</div>');return;}
+  const seen=new Set(),pList=[];
+  matchups.forEach(m=>{if(m.pid&&!seen.has(m.pid)){seen.add(m.pid);pList.push(m);}});
+  const sk=pMode==='k'?'pKSc':'pBBSc';
+  const data=[...pList].sort((a,b)=>((b[sk]??-1)-(a[sk]??-1)));
+  const rows=data.map((m,i)=>{
+    const sc2=m[sk];const r=getRat(sc2);
+    const rc=r.c==='lock'?'lr':r.c==='hot'?'hr2':r.c==='lean'?'lnr':'';
+    const pOv=db.pOv[m.pid];
+    const pSp=pMode==='k'?db.vRHB[m.pid]:db.vLHB[m.pid];
+    const pq=m.pid?pQual(m.pid):{ok:false,is:[]};
+    const qw=!pq.ok?`<span title="${pq.is.join(', ')}" style="color:var(--mt);cursor:help"> ⚠</span>`:'';
+    const why=m.pid?pChips(m.pid,pMode):'';
+    const partialNote2=m.partial&&m.partialReason?.length?`<span class="chip n" title="${m.partialReason.join(', ')}">⚠ Partial</span>`:'';
+    const opps=matchups.filter(r=>r.pid===m.pid&&r.bid);
+    const avgK=opps.length?opps.reduce((s,b)=>{const sp=getBSp(b.bid,m.pH);return s+nn(sp?.k_percent||db.bOv[b.bid]?.k_percent);},0)/opps.length:null;
+    let sc3='';
+    if(pMode==='k')sc3=`<td>${nf(nn(pOv?.k_percent),1,true)}</td><td>${nf(nn(pSp?.k_percent||pOv?.k_percent),1,true)}</td><td>${nf(nn(pSp?.swing_miss_percent),1,true)}</td><td>${nf(nn(pOv?.bb_percent),1,true)}</td><td>${nf(nn(pOv?.xwoba),3)}</td><td>${nf(nn(pOv?.p_formatted_ip),1)}</td>`;
+    else sc3=`<td>${nf(nn(pOv?.bb_percent),1,true)}</td><td>${nf(nn(pSp?.bb_percent||pOv?.bb_percent),1,true)}</td><td>${nf(nn(pSp?.swing_miss_percent),1,true)}</td><td>${nf(nn(pOv?.k_percent),1,true)}</td><td>${nf(nn(pOv?.xwoba),3)}</td><td>${nf(nn(pOv?.p_formatted_ip),1)}</td>`;
+    return`<tr class="${rc}" onclick="openPMo(${matchups.indexOf(m)})">
+      <td>${sbar(sc2)}</td><td>${bdg(r)}</td>
+      <td class="l"><strong>${m.pn||'TBD'}</strong>${qw}</td>
+      <td><span style="color:${hc(m.pH)};font-weight:700">${m.pH==='L'?'LHP':'RHP'}</span></td>
+      <td class="l" style="color:var(--mt2)">${m.opp}</td>
+      <td style="color:var(--mt2)">${opps.length}</td>
+      ${sc3}
+      <td>${avgK!=null?nf(avgK,1,true):'—'}</td>
+      <td><div class="why">${why}${partialNote2}</div></td>
+    </tr>`;
+  }).join('');
+  const shdr=pMode==='k'?'<th>K%</th><th>K%/H</th><th>SwMs%</th><th>BB%</th><th>xwOBA</th><th>IP</th>':'<th>BB%</th><th>BB%/H</th><th>SwMs%</th><th>K%</th><th>xwOBA</th><th>IP</th>';
+  setMain(`
+    <div class="cb">
+      <select class="ms" onchange="pMode=this.value;renderPit()">
+        <option value="k" ${pMode==='k'?'selected':''}>⚡ K Estimate</option>
+        <option value="bb" ${pMode==='bb'?'selected':''}>🚶 BB Estimate</option>
+      </select>
+      <div class="sw"><span class="si">🔍</span><input type="text" placeholder="Filter pitcher…" oninput="filt(this.value,'pTb')"></div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th>Score</th><th>Rating</th>
+        <th class="l">Pitcher</th><th>Hand</th><th class="l">Opp</th><th>BF</th>
+        ${shdr}<th>Opp K%/H</th><th class="l">Why</th>
+      </tr></thead>
+      <tbody id="pTb">${rows}</tbody>
+    </table></div>
+    <div class="disc">⚠️ For entertainment purposes only.</div>
+  `);
+}
+
+// ── PLAYER SEARCH ─────────────────────────────────────────────────────────────
+function renderSrch(){
+  setMain(`
+    <div style="position:relative;margin-bottom:11px">
+      <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.78rem;color:var(--mt);pointer-events:none">🔍</span>
+      <input class="psi" type="text" placeholder="Search any batter or pitcher in today's lineup…"
+        autocomplete="off" autocorrect="off" autocapitalize="off"
+        oninput="srchP(this.value)" id="psi">
+      <div class="dd" id="dd"></div>
+    </div>
+    <div id="pca"><div style="font-size:.68rem;color:var(--mt);text-align:center;padding:20px">Type a name to search today's lineup</div></div>
+  `);
+  setTimeout(()=>document.getElementById('psi')?.focus(),80);
+}
+function srchP(q){
+  const dd=document.getElementById('dd');if(!dd)return;
+  if(q.length<2){dd.classList.remove('open');return;}
+  const qL=q.toLowerCase();
+  const res=[];const seen=new Set(),pSeen=new Set();
+  matchups.filter(m=>m.bid&&m.name.toLowerCase().includes(qL)).forEach(m=>{
+    if(!seen.has(m.name)){seen.add(m.name);res.push({n:m.name,t:'Batter',meta:m.team+' #'+m.order,idx:matchups.indexOf(m),isB:true});}
+  });
+  matchups.filter(m=>m.pid&&(m.pn||'').toLowerCase().includes(qL)).forEach(m=>{
+    if(!pSeen.has(m.pn)){pSeen.add(m.pn);res.push({n:m.pn||'TBD',t:'SP',meta:'vs '+m.team,idx:matchups.indexOf(m),isB:false});}
+  });
+  if(!res.length){dd.innerHTML='<div style="padding:9px 12px;color:var(--mt);font-size:.68rem">No results in today\'s lineup</div>';dd.classList.add('open');return;}
+  dd.innerHTML=res.slice(0,10).map(r=>`<div class="ddi" onclick="selP(${r.idx},${r.isB})"><span class="din">${r.n}</span><span class="dim">${r.t} · ${r.meta}</span></div>`).join('');
+  dd.classList.add('open');
+}
+function selP(idx,isB){
+  document.getElementById('dd')?.classList.remove('open');
+  document.getElementById('psi').value='';
+  const m=matchups[idx];if(!m)return;
+  const area=document.getElementById('pca');if(!area)return;
+  if(isB){
+    const bOv=db.bOv[m.bid],bSp=getBSp(m.bid,m.pH),pOv=db.pOv[m.pid];
+    const bH=db.pid[m.bid]?.batSideCode||'R';
+    const pSp=m.pid?getPSp(m.pid,bH):null;
+    const q=bQual(m.bid,m.pH);
+    const conf=Math.round((q.ok?40:0)+(bSp&&nn(bSp.pa)>=Q.bSp?30:bSp?15:0)+(bOv?20:0)+(pOv?10:0));
+    area.innerHTML=`<div class="pcard">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px">
+        <div>
+          <div class="pcn">${m.name}</div>
+          <div class="pcm">${m.bats==='L'?'LHB':m.bats==='S'?'SHB':'RHB'} · #${m.order} · ${m.team} · vs <span style="color:${hc(m.pH)}">${m.pH==='L'?'LHP':'RHP'}</span> ${m.pn||'TBD'}${m.unc?' · <span style="color:var(--gd)">⚠ Unconfirmed</span>':''}</div>
+        </div>
+        ${bdg(getRat(Math.max(m.hSc??0,m.hrSc??0,m.kSc??0,m.bbSc??0)))}
+      </div>
+      <div class="pred-g">
+        ${pb('Hit Prob',m.hSc,getRat(m.hSc))}
+        ${pb('HR Prob',m.hrSc,getRat(m.hrSc))}
+        ${pb('K Est',m.kSc,getRat(m.kSc))}
+        ${pb('BB Est',m.bbSc,getRat(m.bbSc))}
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:.56rem;color:var(--mt);margin-bottom:3px"><span>Data Confidence</span><span>${conf}%</span></div>
+        <div class="cb2"><div class="cf2" style="width:${conf}%"></div></div>
+        ${!q.ok?`<div style="font-size:.56rem;color:var(--gd);margin-top:3px">⚠ ${q.is.join(' · ')}</div>`:''}
+      </div>
+      <div class="slbl">Split vs ${m.pH==='L'?'LHP':'RHP'}</div>
+      <div class="sg">
+        ${sv('xwOBA/H',nf(nn(bSp?.xwoba),3),nn(bSp?.xwoba),AVG.b_xwoba,'high')}
+        ${sv('wOBA/H',nf(nn(bSp?.woba),3),nn(bSp?.woba),AVG.b_woba,'high')}
+        ${sv('xSLG/H',nf(nn(bSp?.xslg),3),nn(bSp?.xslg),AVG.b_xslg,'high')}
+        ${sv('OBP/H',nf(nn(bSp?.obp),3),nn(bSp?.obp),AVG.b_obp,'high')}
+        ${sv('K%/H',nf(nn(bSp?.k_percent),1,true),nn(bSp?.k_percent),AVG.b_k,'low')}
+        ${sv('BB%/H',nf(nn(bSp?.bb_percent),1,true),nn(bSp?.bb_percent),AVG.b_bb,'high')}
+        ${sv('HH%/H',nf(nn(bSp?.hardhit_percent),1,true),nn(bSp?.hardhit_percent),AVG.sp_hh||38,'high')}
+        ${sv('PA vs H',nf(nn(bSp?.pa),0))}
+      </div>
+      <div class="slbl" style="margin-top:8px">Overall Batter</div>
+      <div class="sg">
+        ${sv('xwOBA',nf(nn(bOv?.xwoba),3),nn(bOv?.xwoba),AVG.b_xwoba,'high')}
+        ${sv('wOBA',nf(nn(bOv?.woba),3),nn(bOv?.woba),AVG.b_woba,'high')}
+        ${sv('xBA',nf(nn(bOv?.xba),3),nn(bOv?.xba),AVG.b_xba,'high')}
+        ${sv('xSLG',nf(nn(bOv?.xslg),3),nn(bOv?.xslg),AVG.b_xslg,'high')}
+        ${sv('K%',nf(nn(bOv?.k_percent),1,true),nn(bOv?.k_percent),AVG.b_k,'low')}
+        ${sv('BB%',nf(nn(bOv?.bb_percent),1,true),nn(bOv?.bb_percent),AVG.b_bb,'high')}
+        ${sv('Brl%',nf(nn(bOv?.barrel_batted_rate),1,true),nn(bOv?.barrel_batted_rate),AVG.b_barrel,'high')}
+        ${sv('Weak%',nf(nn(bOv?.poorlyweak_percent),1,true),nn(bOv?.poorlyweak_percent),AVG.b_poor,'low')}
+      </div>
+      <div class="slbl" style="margin-top:8px">Pitcher — ${m.pn||'TBD'} vs ${bH==='L'?'LHB':'RHB'} · 🟢 green = hittable</div>
+      <div class="sg">
+        ${sv('xwOBA',nf(nn(pSp?.xwoba||pOv?.xwoba),3),nn(pSp?.xwoba||pOv?.xwoba),AVG.p_xwoba,'low',true)}
+        ${sv('xBA',nf(nn(pSp?.xba||pOv?.xba),3),nn(pSp?.xba||pOv?.xba),AVG.p_xba,'low',true)}
+        ${sv('K%',nf(nn(pSp?.k_percent||pOv?.k_percent),1,true),nn(pSp?.k_percent||pOv?.k_percent),AVG.p_k,'high',true)}
+        ${sv('BB%',nf(nn(pSp?.bb_percent||pOv?.bb_percent),1,true),nn(pSp?.bb_percent||pOv?.bb_percent),AVG.p_bb,'low',true)}
+        ${sv('HH%',nf(nn(pSp?.hardhit_percent||pOv?.barrel_batted_rate*3.5),1,true),nn(pSp?.hardhit_percent||pOv?.barrel_batted_rate*3.5),AVG.sp_hh||38,'low',true)}
+        ${sv('Brl%',nf(nn(pSp?.barrels_per_pa_percent||pOv?.barrel_batted_rate),1,true),nn(pSp?.barrels_per_pa_percent||pOv?.barrel_batted_rate),AVG.p_barrel,'low',true)}
+        ${sv('SwMs%',nf(nn(pSp?.swing_miss_percent),1,true),nn(pSp?.swing_miss_percent),20,'high',true)}
+        ${sv('IP',nf(nn(pOv?.p_formatted_ip),1))}
+      </div>
+    </div>`;
+  }else{
+    // Pitcher card
+    const pOv=db.pOv[m.pid];
+    const opps=matchups.filter(r=>r.pid===m.pid&&r.bid).sort((a,b)=>a.order-b.order);
+    const kS=m.pKSc,bbS=m.pBBSc;
+    const pq=pQual(m.pid);
+    const conf=Math.round((pq.ok?50:0)+(pOv?30:0)+(opps.length>5?20:opps.length*4));
+    const lrows=opps.map(b=>{
+      const bSp=getBSp(b.bid,m.pH),bOv=db.bOv[b.bid];
+      return`<tr>
+        <td style="color:var(--mt2)">${b.order}</td>
+        <td class="l"><strong>${b.name}</strong>${b.unc?'<span class="unc"> ⚠</span>':''}</td>
+        <td style="color:${b.bats==='L'?'#60a5fa':b.bats==='S'?'var(--gd)':'#f87171'}">${b.bats}</td>
+        <td>${nf(nn(bSp?.k_percent||bOv?.k_percent),1,true)}</td>
+        <td>${nf(nn(bSp?.bb_percent||bOv?.bb_percent),1,true)}</td>
+        <td>${nf(nn(bSp?.xwoba||bOv?.xwoba),3)}</td>
+        <td>${nf(nn(bSp?.obp||bOv?.on_base_percent),3)}</td>
+        <td style="color:var(--mt2);font-size:.6rem">${nf(nn(bSp?.pa),0)}</td>
+      </tr>`;
+    }).join('');
+    area.innerHTML=`<div class="pcard">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px">
+        <div>
+          <div class="pcn">${m.pn||'TBD'}</div>
+          <div class="pcm"><span style="color:${hc(m.pH)}">${m.pH==='L'?'LHP':'RHP'}</span> · vs ${m.team} · ${opps.length} batters</div>
+        </div>
+        ${bdg(getRat(Math.max(kS??0,bbS??0)))}
+      </div>
+      <div class="pred-g" style="grid-template-columns:repeat(2,1fr)">
+        ${pb('K Estimate',kS,getRat(kS))}
+        ${pb('BB Estimate',bbS,getRat(bbS))}
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:.56rem;color:var(--mt);margin-bottom:3px"><span>Data Confidence</span><span>${conf}%</span></div>
+        <div class="cb2"><div class="cf2" style="width:${conf}%"></div></div>
+        ${!pq.ok?`<div style="font-size:.56rem;color:var(--gd);margin-top:3px">⚠ ${pq.is.join(' · ')}</div>`:''}
+      </div>
+      <div class="slbl">Pitcher Stats</div>
+      <div class="sg">
+        ${sv('K%',nf(nn(pOv?.k_percent),1,true),nn(pOv?.k_percent),AVG.p_k,'high')}
+        ${sv('BB%',nf(nn(pOv?.bb_percent),1,true),nn(pOv?.bb_percent),AVG.p_bb,'low')}
+        ${sv('xwOBA',nf(nn(pOv?.xwoba),3),nn(pOv?.xwoba),AVG.p_xwoba,'low')}
+        ${sv('xBA',nf(nn(pOv?.xba),3),nn(pOv?.xba),AVG.p_xba,'low')}
+        ${sv('xSLG',nf(nn(pOv?.xslg),3),nn(pOv?.xslg),AVG.p_xslg,'low')}
+        ${sv('Brl%',nf(nn(pOv?.barrel_batted_rate),1,true),nn(pOv?.barrel_batted_rate),AVG.p_barrel,'low')}
+        ${sv('wOBA',nf(nn(pOv?.woba),3),nn(pOv?.woba),AVG.p_woba,'low')}
+        ${sv('IP',nf(nn(pOv?.p_formatted_ip),1))}
+      </div>
+      <div class="slbl" style="margin-top:8px">Opposing Lineup vs ${m.pH==='L'?'LHP':'RHP'}</div>
+      ${opps.length?`<div class="tbl-wrap"><table>
+        <thead><tr><th>#</th><th class="l">Batter</th><th>Bats</th><th>K%/H</th><th>BB%/H</th><th>xwOBA/H</th><th>OBP/H</th><th>PA</th></tr></thead>
+        <tbody>${lrows}</tbody>
+      </table></div>`:'<div style="font-size:.68rem;color:var(--mt);padding:10px 0">No opposing lineup data</div>'}
+    </div>`;
+  }
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────────────────────
+// ── TEAM TAB ──────────────────────────────────────────────────────────────────
+function renderTeam(){
+  if(!matchups.length){setMain('<div class="empty">Load lineups first</div>');return;}
+
+  // Get unique teams from today's matchups
+  const teams=[];
+  const seen=new Set();
+  matchups.forEach(m=>{
+    if(m.team&&!seen.has(m.team)){seen.add(m.team);teams.push({name:m.team,opp:m.opp});}
+  });
+  teams.sort((a,b)=>a.name.localeCompare(b.name));
+
+  // If no team selected yet, show team picker
+  if(!teamState.team){
+    const teamBtns=teams.map(t=>`
+      <button onclick="selectTeam('${t.name.replace(/'/g,"\\'")}','${t.opp.replace(/'/g,"\\'")}')";
+        style="background:var(--s2);border:1px solid var(--bdr2);color:var(--tx);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.88rem;letter-spacing:.06em;text-transform:uppercase;border-radius:8px;padding:10px 14px;cursor:pointer;text-align:left;transition:all .15s;width:100%"
+        onmouseover="this.style.borderColor='var(--ac)';this.style.color='var(--ac)'"
+        onmouseout="this.style.borderColor='var(--bdr2)';this.style.color='var(--tx)'">
+        <div>${t.name}</div>
+        <div style="font-size:.65rem;color:var(--mt2);font-weight:400;margin-top:2px">vs ${t.opp}</div>
+      </button>`).join('');
+    setMain(`
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mt);margin-bottom:10px">Select a Team</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px">${teamBtns}</div>
+    `);
+    return;
+  }
+
+  // Team is selected — show batter/pitcher toggle + stat dropdown
+  const {team,opp,mode,stat,pitcher}=teamState;
+
+  if(mode==='bat'){
+    // Get batters for this team sorted by selected stat score
+    const skMap={hits:'hSc',hr:'hrSc',k:'kSc',bb:'bbSc'};
+    const sk=skMap[stat]||'hSc';
+    const batters=matchups.filter(m=>m.team===team&&m.bid).sort((a,b)=>((b[sk]??-1)-(a[sk]??-1)));
+    const statLabels={hits:'Hit Prob',hr:'HR Prob',k:'K Rating',bb:'BB Rating'};
+
+    const rows=batters.map((m,i)=>{
+      const sc2=m[sk];const r=getRat(sc2);
+      const rc=r.c==='lock'?'lr':r.c==='hot'?'hr2':r.c==='lean'?'lnr':'';
+      const bSp=getBSp(m.bid,m.pH),bOv=db.bOv[m.bid];
+      let cells='';
+      if(stat==='hits') cells=`<td>${nf(nn(bSp?.xwoba||bOv?.xwoba),3)}</td><td>${nf(nn(bSp?.woba||bOv?.woba),3)}</td><td>${nf(nn(bSp?.k_percent||bOv?.k_percent),1,true)}</td><td>${nf(nn(bSp?.obp||bOv?.on_base_percent),3)}</td>`;
+      else if(stat==='hr') cells=`<td>${nf(nn(bSp?.xslg),3)}</td><td>${nf(nn(bSp?.iso),3)}</td><td>${nf(nn(bSp?.hardhit_percent||bOv?.barrel_batted_rate*3.2),1,true)}</td><td>${nf(nn(bOv?.barrel_batted_rate),1,true)}</td>`;
+      else if(stat==='k') cells=`<td>${nf(nn(bSp?.k_percent||bOv?.k_percent),1,true)}</td><td>${nf(nn(bOv?.k_percent),1,true)}</td><td>${nf(nn(bSp?.swing_miss_percent),1,true)}</td><td>${nf(nn(bOv?.xba),3)}</td>`;
+      else cells=`<td>${nf(nn(bSp?.bb_percent||bOv?.bb_percent),1,true)}</td><td>${nf(nn(bOv?.bb_percent),1,true)}</td><td>${nf(nn(bSp?.obp||bOv?.on_base_percent),3)}</td><td>${nf(nn(bOv?.xwoba),3)}</td>`;
+      return`<tr class="${rc}" onclick="openBMo(${matchups.indexOf(m)})">
+        <td>${sbar(sc2)}</td><td>${bdg(r)}</td>
+        <td class="l"><strong>${m.name}</strong>${m.unc?'<span class="unc"> ⚠</span>':''}</td>
+        <td style="color:var(--mt2)">${m.order}</td>
+        <td><span style="color:${hc(m.pH)};font-weight:700">${m.pH==='L'?'LHP':'RHP'}</span></td>
+        <td class="l" style="color:var(--mt2)">${m.pn||'TBD'}</td>
+        ${cells}
+      </tr>`;
+    }).join('');
+
+    let hdrs='';
+    if(stat==='hits') hdrs='<th>xwOBA/H</th><th>wOBA/H</th><th>K%/H</th><th>OBP/H</th>';
+    else if(stat==='hr') hdrs='<th>xSLG/H</th><th>ISO/H</th><th>HH%/H</th><th>Brl%</th>';
+    else if(stat==='k') hdrs='<th>K%/H</th><th>K%</th><th>SwMs%</th><th>xBA</th>';
+    else hdrs='<th>BB%/H</th><th>BB%</th><th>OBP/H</th><th>xwOBA</th>';
+
+    setMain(`
+      <div class="cb">
+        <button class="btn bg" style="font-size:.65rem;padding:5px 10px" onclick="teamState.team=null;renderTeam()">← Teams</button>
+        <button class="btn ${mode==='bat'?'bp':'bg'}" style="font-size:.65rem;padding:5px 10px" onclick="teamState.mode='bat';teamState.pitcher=null;renderTeam()">🏏 Batters</button>
+        <button class="btn ${mode==='pit'?'bp':'bg'}" style="font-size:.65rem;padding:5px 10px" onclick="teamState.mode='pit';renderTeam()">⚾ Pitchers</button>
+        <select class="ms" onchange="teamState.stat=this.value;renderTeam()">
+          <option value="hits" ${stat==='hits'?'selected':''}>🎯 Hit Prob</option>
+          <option value="hr" ${stat==='hr'?'selected':''}>💥 HR Prob</option>
+          <option value="k" ${stat==='k'?'selected':''}>⚡ K Rating</option>
+          <option value="bb" ${stat==='bb'?'selected':''}>🚶 BB Rating</option>
+        </select>
+      </div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:2px;color:#fff;margin-bottom:8px">${team} <span style="color:var(--mt2);font-size:.8rem;font-family:'Barlow Condensed',sans-serif;font-weight:400">vs ${opp||'?'}</span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th>${statLabels[stat]}</th><th>Rating</th>
+          <th class="l">Batter</th><th>#</th><th>vs</th><th class="l">Pitcher</th>
+          ${hdrs}
+        </tr></thead>
+        <tbody>${rows||'<tr><td colspan="10" class="empty">No batter data for this team</td></tr>'}</tbody>
+      </table></div>
+    `);
+
+  } else {
+    // PITCHER MODE — show team's pitchers, click one to see matchup vs opposing lineup
+    // Get all pitchers from today with their team context
+    // For this team's pitcher: show all pitchers in the DB that pitch for this team
+    // We identify them from matchups where opp === team (those batters face pitchers from team's opponent)
+    // Actually: we want pitchers who pitch FOR this team — their opp is the other team
+    // Matchups have: team=batter's team, opp=batter's opponent, pn=pitcher name
+    // Pitchers pitching FOR 'team' would be pitchers that the opposing team's batters face
+    // i.e. matchups where opp===team -> those batters face pitchers from 'team'
+    const oppBatters=matchups.filter(m=>m.opp===team);
+    const todayStarters=new Set(oppBatters.map(m=>m.pid).filter(Boolean));
+    const todayStarterNames=new Set(oppBatters.map(m=>m.pn).filter(Boolean));
+
+
+    if(!teamState.pitcher){
+      // Use pre-built teamPitchers lookup (built at upload time from Player ID sheet)
+      // Find tid via teamName lookup or by sampling a batter from this team
+      let tid=db.teamName[team]||null;
+      if(!tid){
+        const sb=matchups.find(m=>m.team===team&&m.bid);
+        if(sb&&db.pid[sb.bid]?.team_id)tid=String(db.pid[sb.bid].team_id);
+      }
+      // Get pitchers from pre-built lookup
+      let teamPitchers=tid&&db.teamPitchers[tid]?[...db.teamPitchers[tid]]:[];
+      // Sort: has stats first, then alphabetical
+      teamPitchers.sort((a,b)=>a.hasStats!==b.hasStats?(a.hasStats?-1:1):a.name.localeCompare(b.name));
+      // Fallback: today's starters only
+      if(!teamPitchers.length){
+        const seen=new Set();
+        oppBatters.forEach(m=>{if(m.pn&&!seen.has(m.pn)){seen.add(m.pn);teamPitchers.push({id:m.pid||'',name:m.pn,hand:m.pH||'R',hasStats:!!db.pOv[m.pid]});}});
+      }
+      const navBtns=`<div class="cb">
+          <button class="btn bg" style="font-size:.65rem;padding:5px 10px" onclick="teamState.team=null;renderTeam()">← Teams</button>
+          <button class="btn ${mode==='bat'?'bp':'bg'}" style="font-size:.65rem;padding:5px 10px" onclick="teamState.mode='bat';teamState.pitcher=null;renderTeam()">🏏 Batters</button>
+          <button class="btn ${mode==='pit'?'bp':'bg'}" style="font-size:.65rem;padding:5px 10px" onclick="teamState.mode='pit';renderTeam()">⚾ Pitchers</button>
+        </div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:2px;color:#fff;margin-bottom:4px">${team}</div>
+        <div style="font-size:.65rem;color:var(--mt2);margin-bottom:10px">Tap a pitcher · <span style="color:var(--ac)">TODAY</span> = today's starter</div>`;
+
+      const pitcherBtns=teamPitchers.map(p=>{
+        const pOv=db.pOv[p.id];
+        const isToday=todayStarters.has(p.id)||todayStarterNames.has(p.name);
+        return`<button onclick="teamState.pitcher='${p.name.replace(/'/g,"\\'")}';;teamState.pitcherId='${p.id}';teamState.pitcherHand='${p.hand}';renderTeam()"
+          style="background:var(--s2);border:1px solid ${isToday?'var(--ac)':'var(--bdr2)'};color:var(--tx);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.82rem;border-radius:8px;padding:10px 14px;cursor:pointer;text-align:left;width:100%;transition:border-color .15s"
+          onmouseover="this.style.borderColor='var(--ac)'" onmouseout="this.style.borderColor='${isToday?'var(--ac)':'var(--bdr2)'}'" >
+          <div style="display:flex;align-items:center;gap:5px">
+            <span>${p.name}</span>
+            <span style="color:${hc(p.hand)};font-size:.62rem">${p.hand==='L'?'LHP':'RHP'}</span>
+            ${isToday?'<span style="background:var(--ac);color:#000;font-size:.48rem;padding:1px 4px;border-radius:2px;font-weight:800">TODAY</span>':''}
+          </div>
+          <div style="font-size:.58rem;color:${p.hasStats?'var(--mt2)':'var(--mt)'};margin-top:2px">
+            ${(()=>{const ov=pOv||db.vRHB[p.id]||db.vLHB[p.id];return ov?`K% ${nf(nn(ov.k_percent),1,true)} · xwOBA ${nf(nn(ov.xwoba),3)}`:'No stats in DB';})()}
+          </div>
+        </button>`;
+      }).join('');
+      setMain(navBtns+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px">${pitcherBtns||'<div style="color:var(--mt);font-size:.75rem">No pitchers found</div>'}</div>`);
+      return;
+    }
+
+    // Pitcher selected — show their ratings vs opposing lineup
+    const pitcherName=teamState.pitcher;
+    const pitcherId=teamState.pitcherId||null;
+    const pOv=pitcherId?db.pOv[pitcherId]:null;
+    const rep=oppBatters.find(m=>m.pn===pitcherName);
+    const pH=teamState.pitcherHand||rep?.pH||'R';
+    const bH=pH==='L'?'L':'R'; // batter hand that faces this pitcher
+    const sk2=bH==='L'?'VsL':'VsR'; // which split DB batters face
+
+    // Get opposing batters (the team this pitcher is facing)
+    const facingTeam=rep?.team||opp;
+    const facingBatters=matchups.filter(m=>m.team===facingTeam&&m.bid).sort((a,b)=>a.order-b.order);
+
+    const skMap={hits:'hSc',hr:'hrSc',k:'kSc',bb:'bbSc'};
+    const sk=skMap[stat]||'hSc';
+    const statLabels={hits:'Hit Prob',hr:'HR Prob',k:'K Rating',bb:'BB Rating'};
+
+    // Score each batter against THIS pitcher specifically
+    const rows2=facingBatters.map((m,i)=>{
+      let sc2=null;
+      if(m.bid&&pitcherId){
+        if(stat==='hits')sc2=hitSc(m.bid,pitcherId,pH,m.order);
+        else if(stat==='hr')sc2=hrSc(m.bid,pitcherId,pH,m.order);
+        else if(stat==='k')sc2=kSc(m.bid,pitcherId,pH,m.order);
+        else sc2=bbSc(m.bid,pitcherId,pH,m.order);
+      }
+      const r=getRat(sc2);
+      const rc=r.c==='lock'?'lr':r.c==='hot'?'hr2':r.c==='lean'?'lnr':'';
+      const bSp=getBSp(m.bid,pH),bOv=db.bOv[m.bid];
+      let cells='';
+      if(stat==='hits') cells=`<td>${nf(nn(bSp?.xwoba||bOv?.xwoba),3)}</td><td>${nf(nn(bSp?.woba||bOv?.woba),3)}</td><td>${nf(nn(bSp?.k_percent||bOv?.k_percent),1,true)}</td><td>${nf(nn(bSp?.obp||bOv?.on_base_percent),3)}</td>`;
+      else if(stat==='hr') cells=`<td>${nf(nn(bSp?.xslg),3)}</td><td>${nf(nn(bSp?.iso),3)}</td><td>${nf(nn(bSp?.hardhit_percent||bOv?.barrel_batted_rate*3.2),1,true)}</td><td>${nf(nn(bOv?.barrel_batted_rate),1,true)}</td>`;
+      else if(stat==='k') cells=`<td>${nf(nn(bSp?.k_percent||bOv?.k_percent),1,true)}</td><td>${nf(nn(bOv?.k_percent),1,true)}</td><td>${nf(nn(bSp?.swing_miss_percent),1,true)}</td><td>${nf(nn(bOv?.xba),3)}</td>`;
+      else cells=`<td>${nf(nn(bSp?.bb_percent||bOv?.bb_percent),1,true)}</td><td>${nf(nn(bOv?.bb_percent),1,true)}</td><td>${nf(nn(bSp?.obp||bOv?.on_base_percent),3)}</td><td>${nf(nn(bOv?.xwoba),3)}</td>`;
+      return`<tr class="${rc}" onclick="openBMo(${matchups.indexOf(m)})">
+        <td>${sbar(sc2)}</td><td>${bdg(r)}</td>
+        <td class="l"><strong>${m.name}</strong>${m.unc?'<span class="unc"> ⚠</span>':''}</td>
+        <td style="color:var(--mt2)">${m.order}</td>
+        <td style="color:${m.bats==='L'?'#60a5fa':m.bats==='S'?'var(--gd)':'#f87171'}">${m.bats}</td>
+        ${cells}
+      </tr>`;
+    }).join('');
+
+    let hdrs='';
+    if(stat==='hits') hdrs='<th>xwOBA/H</th><th>wOBA/H</th><th>K%/H</th><th>OBP/H</th>';
+    else if(stat==='hr') hdrs='<th>xSLG/H</th><th>ISO/H</th><th>HH%/H</th><th>Brl%</th>';
+    else if(stat==='k') hdrs='<th>K%/H</th><th>K%</th><th>SwMs%</th><th>xBA</th>';
+    else hdrs='<th>BB%/H</th><th>BB%</th><th>OBP/H</th><th>xwOBA</th>';
+
+    // Pitcher stat summary bar
+    const pitcherSummary=pOv?`
+      <div style="background:var(--s2);border:1px solid var(--bdr2);border-radius:8px;padding:10px 12px;margin-bottom:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:.7rem">
+        <div><span style="color:var(--mt2)">K% </span><strong>${nf(nn(pOv.k_percent),1,true)}</strong></div>
+        <div><span style="color:var(--mt2)">BB% </span><strong>${nf(nn(pOv.bb_percent),1,true)}</strong></div>
+        <div><span style="color:var(--mt2)">xwOBA </span><strong>${nf(nn(pOv.xwoba),3)}</strong></div>
+        <div><span style="color:var(--mt2)">xBA </span><strong>${nf(nn(pOv.xba),3)}</strong></div>
+        <div><span style="color:var(--mt2)">Brl% </span><strong>${nf(nn(pOv.barrel_batted_rate),1,true)}</strong></div>
+      </div>`:'<div style="color:var(--mt);font-size:.7rem;margin-bottom:8px">⚠ No pitcher stats in database</div>';
+
+    setMain(`
+      <div class="cb">
+        <button class="btn bg" style="font-size:.65rem;padding:5px 10px" onclick="teamState.pitcher=null;teamState.pitcherId=null;renderTeam()">← Pitchers</button>
+        <select class="ms" onchange="teamState.stat=this.value;renderTeam()">
+          <option value="hits" ${stat==='hits'?'selected':''}>🎯 Hit Prob</option>
+          <option value="hr" ${stat==='hr'?'selected':''}>💥 HR Prob</option>
+          <option value="k" ${stat==='k'?'selected':''}>⚡ K Rating</option>
+          <option value="bb" ${stat==='bb'?'selected':''}>🚶 BB Rating</option>
+        </select>
+      </div>
+      <div style="margin-bottom:6px">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:2px;color:#fff">${pitcherName} <span style="color:${hc(pH)};font-family:'Barlow Condensed',sans-serif;font-size:.8rem;font-weight:700">${pH==='L'?'LHP':'RHP'}</span></div>
+        <div style="font-size:.62rem;color:var(--mt2)">${team} · vs ${facingTeam} lineup · ${statLabels[stat]}</div>
+      </div>
+      ${pitcherSummary}
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th>${statLabels[stat]}</th><th>Rating</th>
+          <th class="l">Batter</th><th>#</th><th>Bats</th>
+          ${hdrs}
+        </tr></thead>
+        <tbody>${rows2||'<tr><td colspan="9" class="empty">No opposing batter data</td></tr>'}</tbody>
+      </table></div>
+    `);
+  }
+}
+
+function selectTeam(name, opp){
+  teamState={team:name,opp,mode:'bat',stat:'hits',pitcher:null,pitcherId:null,pitcherHand:null};
+  renderTeam();
+}
+
+function renderSet(){
+  const qualHtml=`<div class="sw-grp">
+    <div class="sw-gt">🔎 Qualification Thresholds</div>
+    <div class="sw-row"><span class="sw-lbl">Batter min PA (overall)</span><input class="sw-n" type="number" value="${Q.bPA}" oninput="Q.bPA=+this.value"></div>
+    <div class="sw-row"><span class="sw-lbl">Batter min PA vs hand (split)</span><input class="sw-n" type="number" value="${Q.bSp}" oninput="Q.bSp=+this.value"></div>
+    <div class="sw-row"><span class="sw-lbl">Pitcher min IP (overall)</span><input class="sw-n" type="number" value="${Q.pIP}" oninput="Q.pIP=+this.value"></div>
+    <div class="sw-row"><span class="sw-lbl">Pitcher min BF vs hand (split)</span><input class="sw-n" type="number" value="${Q.pSp}" oninput="Q.pSp=+this.value"></div>
+    <div style="margin-top:8px"><button class="btn bg" style="font-size:.65rem" onclick="recalcAll()">↺ Recalculate Scores</button></div>
+  </div>`;
+  const wHtml=Object.entries(GRP).map(([gk,g])=>{
+    const tot=g.ids.reduce((s,id)=>s+(W[id]??DW[id]??0),0);
+    const ok=tot===100;
+    const rws=g.ids.map(id=>{
+      const lk2=lkd.has(id);
+      return`<div class="sw-row">
+        <span class="sw-lbl">${WL[id]||id}</span>
+        <input class="sw-n" id="sw-${id}" type="number" min="0" max="100" value="${W[id]??DW[id]}" oninput="onW('${id}','${gk}')">
+        <button class="lbtn${lk2?' lk':''}" onclick="toggleLk('${id}')">${lk2?'🔒':'🔓'}</button>
+      </div>`;
+    }).join('');
+    return`<div class="sw-grp">
+      <div class="sw-gt">${g.l} <button class="btn bg" style="font-size:.58rem;padding:2px 6px" onclick="rstGrp('${gk}')">↺</button></div>
+      ${rws}
+      <div class="tot ${ok?'tok':'terr'}">Total: ${tot}%${ok?' ✓':' — must equal 100'}</div>
+    </div>`;
+  }).join('');
+  setMain(`<div class="sw-wrap">
+    ${qualHtml}${wHtml}
+    <div style="padding-bottom:12px"><button class="btn bp" onclick="rstAll()">↺ Reset All Weights to Default</button></div>
+  </div>`);
+}
+function onW(id,gk){
+  const val=parseFloat(document.getElementById('sw-'+id)?.value)||0;
+  W[id]=val;
+  const ids=GRP[gk].ids;
+  const fl=ids.filter(i=>i!==id&&!lkd.has(i));
+  const ls=ids.filter(i=>i===id||lkd.has(i)).reduce((s,i)=>s+(W[i]??DW[i]??0),0);
+  const rem=100-ls;
+  if(fl.length>0&&rem>=0){
+    const fs=fl.reduce((s,i)=>s+(W[i]??DW[i]??0),0);
+    if(fs>0){let d=0;fl.forEach((i,idx)=>{if(idx===fl.length-1){W[i]=Math.max(0,rem-d);}else{const sh=Math.round((W[i]??DW[i]??0)/fs*rem);W[i]=Math.max(0,sh);d+=sh;}});}
+    else{const sh=Math.floor(rem/fl.length),r2=rem-sh*fl.length;fl.forEach((i,idx)=>{W[i]=Math.max(0,sh+(idx===0?r2:0));});}
+  }
+  renderSet();
+}
+function toggleLk(id){lkd.has(id)?lkd.delete(id):lkd.add(id);renderSet();}
+function rstGrp(gk){GRP[gk].ids.forEach(id=>{W[id]=DW[id];lkd.delete(id);});renderSet();}
+function rstAll(){lkd.clear();Object.keys(DW).forEach(id=>{W[id]=DW[id];});renderSet();}
+
+// ── MODALS ────────────────────────────────────────────────────────────────────
+function openBMo(idx){
+  const m=matchups[idx];if(!m)return;
+  const bOv=db.bOv[m.bid],bSp=getBSp(m.bid,m.pH),pOv=db.pOv[m.pid];
+  const bH=db.pid[m.bid]?.batSideCode||'R';
+  const pSp=m.pid?getPSp(m.pid,bH):null;
+  const sk={hits:'hSc',hr:'hrSc',k:'kSc',bb:'bbSc'}[bMode];
+  const sc2=m[sk],r=getRat(sc2);
+  const c=r.c==='lock'?'var(--rd)':r.c==='hot'?'var(--gd)':r.c==='lean'?'var(--ac)':'var(--mt2)';
+  const mL={hits:'Hit Prob',hr:'HR Prob',k:'K Est',bb:'BB Est'}[bMode];
+  document.getElementById('mh').innerHTML=`
+    <div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:2px">${m.name}</div>
+      <div style="font-size:.58rem;color:var(--mt2);margin-top:2px">${m.bats==='L'?'LHB':m.bats==='S'?'SHB':'RHB'} · #${m.order} · ${m.team} · vs <span style="color:${hc(m.pH)}">${m.pH==='L'?'LHP':'RHP'}</span> ${m.pn||'TBD'}${m.unc?' · <span style="color:var(--gd)">⚠ Unconfirmed</span>':''}</div>
+    </div>
+    <button class="mc" onclick="closeMo()">✕</button>`;
+  // Pick the right grades for the current mode
+  const modeGrades={hits:{bG:m.bGradeHit,pG:m.pGradeHit},hr:{bG:m.bGradeHR,pG:m.pGradeHR},k:{bG:m.bGradeK,pG:m.pGradeK},bb:{bG:m.bGradeBB,pG:m.pGradeBB}};
+  const {bG,pG}=modeGrades[bMode]||{};
+  const bGf=bG!=null?bG.toFixed(1):'—';
+  const pGf=pG!=null?pG.toFixed(1):'—';
+  const diff=bG!=null&&pG!=null?(bG-pG).toFixed(1):'—';
+  const diffCol=bG!=null&&pG!=null?(bG>pG?'var(--gn)':'var(--rd)'):'var(--mt2)';
+  document.getElementById('mb').innerHTML=`
+    <div class="scd">
+      <div class="sb2" style="border-color:${c}">
+        <div class="sb2-l">${mL}</div>
+        <div class="sb2-n" style="color:${c}">${sc2??'—'}</div>
+        <div style="margin-top:4px">${bdg(r)}</div>
+      </div>
+      <div class="sb2"><div class="sb2-l">Hit</div><div class="sb2-n">${m.hSc??'—'}</div></div>
+      <div class="sb2"><div class="sb2-l">HR</div><div class="sb2-n">${m.hrSc??'—'}</div></div>
+      <div class="sb2"><div class="sb2-l">K</div><div class="sb2-n">${m.kSc??'—'}</div></div>
+      <div class="sb2"><div class="sb2-l">BB</div><div class="sb2-n">${m.bbSc??'—'}</div></div>
+    </div>
+    <div style="background:var(--s3);border:1px solid var(--bdr);border-radius:8px;padding:10px 12px;margin-bottom:11px">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mt);margin-bottom:8px">📊 ${mL} — Grade Breakdown</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:.72rem;margin-bottom:6px">
+        <span style="color:var(--mt2);flex:1">🏏 Batter Grade</span>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:var(--ac)">${bGf}</span>
+        <div style="flex:2;height:5px;background:var(--bdr);border-radius:3px;overflow:hidden"><div style="height:100%;width:${Math.min(100,bG??50)}%;background:var(--ac);border-radius:3px"></div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:.72rem;margin-bottom:6px">
+        <span style="color:var(--mt2);flex:1">⚾ Pitcher Grade</span>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:var(--rd)">${pGf}</span>
+        <div style="flex:2;height:5px;background:var(--bdr);border-radius:3px;overflow:hidden"><div style="height:100%;width:${Math.min(100,pG??50)}%;background:var(--rd);border-radius:3px"></div></div>
+      </div>
+      <div style="border-top:1px solid var(--bdr);margin-top:6px;padding-top:6px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:.62rem;color:var(--mt2)">Batter − Pitcher = Edge</span>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;color:${diffCol}">${diff}</span>
+      </div>
+      <div style="font-size:.58rem;color:var(--mt);margin-top:4px">Score = 50 + (${bGf} − ${pGf}) ÷ 2 × PA factor</div>
+    </div>
+    <div class="slbl">Split vs ${m.pH==='L'?'LHP':'RHP'}</div>
+    <div class="sg">
+      ${sv('xwOBA/H',nf(nn(bSp?.xwoba),3),nn(bSp?.xwoba),AVG.sp_xwoba||AVG.b_xwoba,'high')}
+      ${sv('xSLG/H',nf(nn(bSp?.xslg),3),nn(bSp?.xslg),AVG.b_xslg,'high')}
+      ${sv('ISO/H',nf(nn(bSp?.iso),3),nn(bSp?.iso),AVG.b_xslg*0.4,'high')}
+      ${sv('OBP/H',nf(nn(bSp?.obp),3),nn(bSp?.obp),AVG.b_obp,'high')}
+      ${sv('K%/H',nf(nn(bSp?.k_percent),1,true),nn(bSp?.k_percent),AVG.b_k,'low')}
+      ${sv('BB%/H',nf(nn(bSp?.bb_percent),1,true),nn(bSp?.bb_percent),AVG.b_bb,'high')}
+      ${sv('HH%/H',nf(nn(bSp?.hardhit_percent),1,true),nn(bSp?.hardhit_percent),AVG.sp_hh||38,'high')}
+      ${sv('PA vs H',nf(nn(bSp?.pa),0))}
+    </div>
+    <hr class="sdiv">
+    <div class="slbl">Overall Batter</div>
+    <div class="sg">
+      ${sv('xwOBA',nf(nn(bOv?.xwoba),3),nn(bOv?.xwoba),AVG.b_xwoba,'high')}
+      ${sv('wOBA',nf(nn(bOv?.woba),3),nn(bOv?.woba),AVG.b_woba,'high')}
+      ${sv('xBA',nf(nn(bOv?.xba),3),nn(bOv?.xba),AVG.b_xba,'high')}
+      ${sv('K%',nf(nn(bOv?.k_percent),1,true),nn(bOv?.k_percent),AVG.b_k,'low')}
+      ${sv('BB%',nf(nn(bOv?.bb_percent),1,true),nn(bOv?.bb_percent),AVG.b_bb,'high')}
+      ${sv('Brl%',nf(nn(bOv?.barrel_batted_rate),1,true),nn(bOv?.barrel_batted_rate),AVG.b_barrel,'high')}
+    </div>
+    <hr class="sdiv">
+    <div class="slbl">Pitcher — ${m.pn||'TBD'} vs ${bH==='L'?'LHB':'RHB'} · 🟢 green = hittable</div>
+    <div class="sg">
+      ${sv('xwOBA',nf(nn(pSp?.xwoba||pOv?.xwoba),3),nn(pSp?.xwoba||pOv?.xwoba),AVG.p_xwoba,'low',true)}
+      ${sv('xBA',nf(nn(pSp?.xba||pOv?.xba),3),nn(pSp?.xba||pOv?.xba),AVG.p_xba,'low',true)}
+      ${sv('K%',nf(nn(pSp?.k_percent||pOv?.k_percent),1,true),nn(pSp?.k_percent||pOv?.k_percent),AVG.p_k,'high',true)}
+      ${sv('BB%',nf(nn(pSp?.bb_percent||pOv?.bb_percent),1,true),nn(pSp?.bb_percent||pOv?.bb_percent),AVG.p_bb,'low',true)}
+      ${sv('HH%',nf(nn(pSp?.hardhit_percent||pOv?.barrel_batted_rate*3.5),1,true),nn(pSp?.hardhit_percent||pOv?.barrel_batted_rate*3.5),AVG.sp_hh||38,'low',true)}
+      ${sv('Brl%',nf(nn(pSp?.barrels_per_pa_percent||pOv?.barrel_batted_rate),1,true),nn(pSp?.barrels_per_pa_percent||pOv?.barrel_batted_rate),AVG.p_barrel,'low',true)}
+    </div>`;
+  document.getElementById('mo').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function openPMo(idx){
+  const m=matchups[idx];if(!m)return;
+  const pOv=db.pOv[m.pid];
+  const sk=pMode==='k'?'pKSc':'pBBSc';
+  const sc2=m[sk],r=getRat(sc2);
+  const c=r.c==='lock'?'var(--rd)':r.c==='hot'?'var(--gd)':r.c==='lean'?'var(--ac)':'var(--mt2)';
+  const opps=matchups.filter(b=>b.pid===m.pid&&b.bid).sort((a,b)=>a.order-b.order);
+  const lrows=opps.map(b=>{
+    const bSp=getBSp(b.bid,m.pH),bOv=db.bOv[b.bid];
+    return`<tr>
+      <td style="color:var(--mt2)">${b.order}</td>
+      <td class="l"><strong>${b.name}</strong>${b.unc?'<span class="unc"> ⚠</span>':''}</td>
+      <td style="color:${b.bats==='L'?'#60a5fa':b.bats==='S'?'var(--gd)':'#f87171'}">${b.bats}</td>
+      <td>${nf(nn(bSp?.k_percent||bOv?.k_percent),1,true)}</td>
+      <td>${nf(nn(bSp?.bb_percent||bOv?.bb_percent),1,true)}</td>
+      <td>${nf(nn(bSp?.xwoba||bOv?.xwoba),3)}</td>
+      <td>${nf(nn(bSp?.hardhit_percent||bOv?.barrel_batted_rate*3),1,true)}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('mh').innerHTML=`
+    <div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:2px">${m.pn||'TBD'}</div>
+      <div style="font-size:.58rem;color:var(--mt2);margin-top:2px"><span style="color:${hc(m.pH)}">${m.pH==='L'?'LHP':'RHP'}</span> · vs ${m.team} · ${opps.length} batters in lineup</div>
+    </div>
+    <button class="mc" onclick="closeMo()">✕</button>`;
+  document.getElementById('mb').innerHTML=`
+    <div class="scd">
+      <div class="sb2" style="border-color:${c}">
+        <div class="sb2-l">${pMode==='k'?'K Estimate':'BB Estimate'}</div>
+        <div class="sb2-n" style="color:${c}">${sc2??'—'}</div>
+        <div style="margin-top:4px">${bdg(r)}</div>
+      </div>
+      <div class="sb2"><div class="sb2-l">K Score</div><div class="sb2-n">${m.pKSc??'—'}</div></div>
+      <div class="sb2"><div class="sb2-l">BB Score</div><div class="sb2-n">${m.pBBSc??'—'}</div></div>
+    </div>
+    <div class="slbl">Pitcher Stats</div>
+    <div class="sg">
+      ${sv('K%',nf(nn(pOv?.k_percent),1,true),nn(pOv?.k_percent),15,30,true)}
+      ${sv('BB%',nf(nn(pOv?.bb_percent),1,true),nn(pOv?.bb_percent),5,14)}
+      ${sv('xwOBA',nf(nn(pOv?.xwoba),3),nn(pOv?.xwoba),.270,.360)}
+      ${sv('xBA',nf(nn(pOv?.xba),3),nn(pOv?.xba),.200,.280)}
+      ${sv('xSLG',nf(nn(pOv?.xslg),3),nn(pOv?.xslg),.300,.480)}
+      ${sv('Brl%',nf(nn(pOv?.barrel_batted_rate),1,true),nn(pOv?.barrel_batted_rate),3,12)}
+      ${sv('wOBA',nf(nn(pOv?.woba),3),nn(pOv?.woba),.270,.360)}
+      ${sv('IP',nf(nn(pOv?.p_formatted_ip),1))}
+    </div>
+    <hr class="sdiv">
+    <div class="slbl">Opposing Lineup vs ${m.pH==='L'?'LHP':'RHP'}</div>
+    ${opps.length?`<div class="tbl-wrap"><table>
+      <thead><tr><th>#</th><th class="l">Batter</th><th>Bats</th><th>K%/H</th><th>BB%/H</th><th>xwOBA/H</th><th>HH%/H</th></tr></thead>
+      <tbody>${lrows}</tbody>
+    </table></div>`:'<div style="font-size:.68rem;color:var(--mt);padding:8px 0">No opposing lineup data</div>'}`;
+  document.getElementById('mo').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMo(){document.getElementById('mo').classList.remove('open');document.body.style.overflow='';}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+const todayStr=new Date().toISOString().split('T')[0];
+document.getElementById('dp').value=todayStr;
+
+// ── File upload — v8 pattern, reliable on iOS ────────────────────────────────
+document.getElementById('upBtn').addEventListener('click',function(){
+  document.getElementById('fi').click();
+});
+
+document.getElementById('fi').addEventListener('change',function(e){
+  const f=e.target.files[0];
+  if(!f)return;
+  const btn=document.getElementById('upBtn');
+  btn.textContent='⏳ Reading…';
+  btn.classList.remove('ok');
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      const wb=XLSX.read(ev.target.result,{type:'array'});
+      if(!wb.SheetNames.length)throw new Error('No sheets found');
+      parseWB(wb);
+      btn.textContent='✅ Stats Loaded';
+      btn.classList.add('ok');
+      const pidCount=Object.keys(db.pid).length;
+      const teamCount=Object.keys(db.teamName).length;
+      document.getElementById('meta').textContent='pid:'+pidCount+' teams:'+teamCount+' '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      if(matchups.length)renderTab();
+    }catch(err){
+      btn.textContent='❌ Error';
+      alert('Error reading file: '+err.message);
+    }
+  };
+  reader.onerror=function(){
+    btn.textContent='❌ Failed';
+    alert('Could not read file — try again.');
+  };
+  reader.readAsArrayBuffer(f);
+  e.target.value='';
+});
+</script>
+</body>
+</html>
